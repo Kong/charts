@@ -212,6 +212,11 @@ spec:
           {{- end}}
           protocol: TCP
         {{- end }}
+        {{- if and .Values.clustertelemetry.enabled .Values.clustertelemetry.tls.enabled }}
+        - name: telemetry-tls
+          containerPort: {{ .Values.clustertelemetry.tls.containerPort }}
+          protocol: TCP
+        {{- end }}
         volumeMounts:
         {{- include "kong.volumeMounts" . | nindent 10 }}
         {{- include "kong.userDefinedVolumeMounts" .Values.deployment | nindent 10 }}
