@@ -8,6 +8,11 @@
 
 ## Unreleased
 
+### Changes
+
+- Document self-managed hybrid mode and provide values for an AI Gateway
+  control plane and data plane using shared mTLS. Konnect remains the default.
+
 ### Fixes
 
 - The PodDisruptionBudget now selects pods with the same labels as the

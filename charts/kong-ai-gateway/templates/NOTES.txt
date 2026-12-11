@@ -1,6 +1,6 @@
 Kong AI Gateway has been deployed as a hybrid-mode data plane.
 
-Check that the pod becomes ready and successfully connects to your Konnect AI
+Check that the pod becomes ready and successfully connects to your AI
 Gateway control plane:
 
   kubectl get pods --namespace {{ template "kong.namespace" . }} -l app.kubernetes.io/instance={{ .Release.Name }}
@@ -16,10 +16,9 @@ PORT=$(kubectl get svc --namespace {{ template "kong.namespace" . }} {{ template
 export PROXY_IP=${HOST}:${PORT}
 curl $PROXY_IP
 
-This chart requires a Konnect AI Gateway control plane to already exist and a
-client mTLS certificate/key to be provided via `env.cluster_cert` /
-`env.cluster_cert_key` (see `secretVolumes` and the chart README for details).
-Without a valid Konnect connection, the pod will not become Ready.
+This chart requires an existing Konnect or self-managed hybrid control plane
+and an mTLS certificate/key pair provided via `env.cluster_cert` /
+`env.cluster_cert_key`. See the chart README for configuration examples.
 
 {{ $warnings := list -}}
 

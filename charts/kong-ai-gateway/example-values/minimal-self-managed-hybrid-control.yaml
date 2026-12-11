@@ -1,0 +1,61 @@
+# Use with the kong chart, NOT the kong-ai-gateway chart.
+# Requires PostgreSQL and the secrets described in the kong-ai-gateway README.
+fullnameOverride: ai-gateway-cp
+
+image:
+  repository: kong/kong-ai-gateway
+  tag: "2.3.1"
+
+env:
+  role: control_plane
+  database: postgres
+  pg_host: postgres # Replace with the hostname of your PostgreSQL server.
+  pg_database: kong
+  pg_user: kong
+  pg_password:
+    valueFrom:
+      secretKeyRef:
+        name: postgres-auth
+        key: password
+  konnect_mode: "off"
+  cluster_mtls: shared
+  cluster_cert: /etc/secrets/kong-cluster-cert/tls.crt
+  cluster_cert_key: /etc/secrets/kong-cluster-cert/tls.key
+
+secretVolumes:
+  - kong-cluster-cert
+
+admin:
+  enabled: true
+  type: ClusterIP
+
+cluster:
+  enabled: true
+  tls:
+    enabled: true
+
+clustertelemetry:
+  enabled: true
+  tls:
+    enabled: true
+
+proxy:
+  enabled: false
+
+ingressController:
+  enabled: false
+
+enterprise:
+  enabled: true
+  license_secret: kong-enterprise-license
+  vitals:
+    enabled: false
+
+manager:
+  enabled: false
+
+portal:
+  enabled: false
+
+portalapi:
+  enabled: false
