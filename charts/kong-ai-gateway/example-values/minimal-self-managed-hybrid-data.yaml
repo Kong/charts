@@ -1,9 +1,6 @@
 # Use with the kong-ai-gateway chart and an existing self-managed hybrid
 # control plane. The example endpoints assume both releases are in the same
 # namespace and the control plane uses the companion example values.
-image:
-  tag: "2.3.1"
-
 env:
   konnect_mode: "off"
   cluster_mtls: shared

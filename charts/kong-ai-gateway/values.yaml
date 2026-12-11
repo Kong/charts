@@ -1,8 +1,9 @@
 # Default values for the Kong AI Gateway Helm Chart.
 # Declare variables to be passed into your templates.
 #
-# This chart deploys Kong AI Gateway as a standalone hybrid-mode data plane.
-# It does not run Kong Ingress Controller, Postgres, Kong Manager,
+# This chart deploys a Kong AI Gateway data plane by default. It can also
+# deploy a self-managed hybrid control plane with external PostgreSQL.
+# It does not run Kong Ingress Controller, PostgreSQL, Kong Manager,
 # or the Kong Enterprise Developer Portal, and it does not depend on Kong
 # Operator or any of its CRDs.
 #
@@ -93,6 +94,11 @@ deployment:
 # This may not be desirable when using this chart as a dependency.
 # namespace: "example"
 
+# Run database migrations for a self-managed PostgreSQL-backed control plane.
+# Leave disabled for DB-less data planes or if you run migrations separately.
+migrations:
+  enabled: false
+
 # -----------------------------------------------------------------------------
 # Kong parameters
 # -----------------------------------------------------------------------------
@@ -104,8 +110,8 @@ deployment:
 # See https://docs.konghq.com/latest/configuration also for additional details
 #
 # The defaults configure a Konnect data plane. For self-managed hybrid mode,
-# set konnect_mode to "off" and override the endpoints and mTLS settings for
-# your control plane. See the chart README for both modes.
+# set konnect_mode to "off" on both planes and configure each release as
+# described in the chart README.
 env:
   role: data_plane
   database: "off"
@@ -266,11 +272,8 @@ clusterCaSecretName: ""
 # The cluster service *must* use TLS. It does not support the "http" block
 # available on other services.
 #
-# The cluster service cannot be exposed through an Ingress, as it must perform
-# TLS client validation directly and is not compatible with TLS-terminating
-# proxies. If you need to expose it externally, you must use "type:
-# LoadBalancer" and use a TCP-only load balancer (check your Kubernetes
-# provider's documentation, as the configuration required for this varies).
+# The control plane must perform TLS client validation directly. Use a
+# TCP load balancer or TLS passthrough if exposing this service externally.
 cluster:
   enabled: false
   # To specify annotations or labels for the cluster service, add them to the respective
@@ -291,8 +294,7 @@ cluster:
   ipFamilies: []
   trafficDistribution:
 
-  # Kong cluster ingress settings. Useful if you want to split CP and DP
-  # in different clusters.
+  # Cluster ingress settings require TLS passthrough to preserve mTLS.
   ingress:
     # Enable/disable exposure using ingress.
     enabled: false
@@ -307,6 +309,22 @@ cluster:
     path: /
     # Each path in an Ingress is required to have a corresponding path type. (ImplementationSpecific/Exact/Prefix)
     pathType: ImplementationSpecific
+
+# Specify the control plane's TLS telemetry service and listener.
+clustertelemetry:
+  enabled: false
+  type: ClusterIP
+  annotations: {}
+  labels: {}
+  loadBalancerClass:
+  ipFamilyPolicy:
+  ipFamilies: []
+  trafficDistribution:
+  tls:
+    enabled: false
+    servicePort: 8006
+    containerPort: 8006
+    parameters: []
 
 # Specify Kong proxy service configuration
 proxy:

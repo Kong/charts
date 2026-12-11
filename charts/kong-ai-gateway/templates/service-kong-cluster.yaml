@@ -1,0 +1,17 @@
+{{- if .Values.deployment.kong.enabled }}
+{{- range $name, $config := dict "cluster" .Values.cluster "clustertelemetry" .Values.clustertelemetry }}
+{{- if and $config.enabled $config.tls.enabled }}
+{{- $serviceConfig := merge (dict "serviceName" $name
+    "fullName" (include "kong.fullname" $)
+    "namespace" (include "kong.namespace" $)
+    "metaLabels" (include "kong.metaLabels" $)
+    "selectorLabels" (include "kong.selectorLabels" $)) $config }}
+---
+{{ include "kong.service" $serviceConfig }}
+{{- if and $config.ingress $config.ingress.enabled }}
+---
+{{ include "kong.ingress" $serviceConfig }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

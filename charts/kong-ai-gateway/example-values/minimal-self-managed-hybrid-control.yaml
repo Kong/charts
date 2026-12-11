@@ -1,10 +1,9 @@
-# Use with the kong chart, NOT the kong-ai-gateway chart.
+# Install the kong-ai-gateway chart with these values for the control plane.
 # Requires PostgreSQL and the secrets described in the kong-ai-gateway README.
 fullnameOverride: ai-gateway-cp
 
-image:
-  repository: kong/kong-ai-gateway
-  tag: "2.3.1"
+migrations:
+  enabled: true
 
 env:
   role: control_plane
@@ -17,10 +16,17 @@ env:
       secretKeyRef:
         name: postgres-auth
         key: password
+  license_data:
+    valueFrom:
+      secretKeyRef:
+        name: kong-enterprise-license
+        key: license
   konnect_mode: "off"
   cluster_mtls: shared
-  cluster_cert: /etc/secrets/kong-cluster-cert/tls.crt
-  cluster_cert_key: /etc/secrets/kong-cluster-cert/tls.key
+  cluster_control_plane: null
+  cluster_server_name: null
+  cluster_telemetry_endpoint: null
+  cluster_telemetry_server_name: null
 
 secretVolumes:
   - kong-cluster-cert
@@ -40,22 +46,4 @@ clustertelemetry:
     enabled: true
 
 proxy:
-  enabled: false
-
-ingressController:
-  enabled: false
-
-enterprise:
-  enabled: true
-  license_secret: kong-enterprise-license
-  vitals:
-    enabled: false
-
-manager:
-  enabled: false
-
-portal:
-  enabled: false
-
-portalapi:
   enabled: false

@@ -10,8 +10,9 @@
 
 ### Changes
 
-- Document self-managed hybrid mode and provide values for an AI Gateway
-  control plane and data plane using shared mTLS. Konnect remains the default.
+- Support self-managed hybrid mode using two releases of this chart. The
+  control plane uses external PostgreSQL with optional migration Jobs, and
+  the data plane connects using shared mTLS. Konnect remains the default.
 
 ### Fixes
 

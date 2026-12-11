@@ -1,16 +1,10 @@
 ## Kong AI Gateway
 
 [Kong AI Gateway](https://hub.docker.com/r/kong/kong-ai-gateway) is Kong's
-dedicated AI Gateway runtime. This chart deploys a DB-less hybrid-mode data
-plane for a Konnect (default) or self-managed AI Gateway control plane,
-without requiring [Kong Operator](https://github.com/Kong/kong-operator) or its
-CRDs.
-
-This chart is derived from the [`kong` chart](https://github.com/Kong/charts/tree/main/charts/kong)
-and shares most of its configuration surface (`env`, `proxy`, `admin`,
-`secretVolumes`, `certificates`, etc.) but removes everything that doesn't
-apply to a hybrid-mode data plane: Kong Ingress Controller, PostgreSQL and
-database migrations, Kong Manager, and the Developer Portal.
+dedicated AI Gateway runtime. This chart deploys a DB-less data plane for
+Konnect by default. For self-managed hybrid mode, install this same chart
+twice: once as a control plane and once as a data plane. Neither deployment
+requires another chart, Kong Operator, or its CRDs.
 
 ## Table of contents
 
@@ -72,11 +66,10 @@ chart's defaults and normally should not need to change.
 
 ### Self-managed hybrid mode
 
-Install the [`kong` chart](../kong) for the control plane and this chart for
-the data plane. Both examples pin the same `kong/kong-ai-gateway` image
-version. If you change the version, update both examples. The control plane
-uses PostgreSQL and the `kong` chart runs migrations. This chart does not
-deploy or migrate the database.
+Use two releases of the `kong-ai-gateway` chart at the same chart version.
+If you override the image version, use the same version for both releases.
+Only the control plane connects to PostgreSQL. The chart runs migrations
+but does not provision PostgreSQL.
 
 The examples assume both releases are in the same namespace. Before
 installing:
@@ -94,12 +87,22 @@ installing:
    create the `kong-cluster-cert` TLS Secret as described in [Certificates](#certificates).
    Both planes must use the **same certificate and private key**.
 
-Install each release with its corresponding values file:
+Install each release with its corresponding values file from
+[`example-values/`](./example-values):
 
 ```shell
-helm install ai-gateway-cp kong/kong -f example-values/minimal-self-managed-hybrid-control.yaml --wait
+helm install ai-gateway-cp kong/kong-ai-gateway -f example-values/minimal-self-managed-hybrid-control.yaml --wait --wait-for-jobs
 helm install ai-gateway-dp kong/kong-ai-gateway -f example-values/minimal-self-managed-hybrid-data.yaml --wait
 ```
+
+The [control-plane example](./example-values/minimal-self-managed-hybrid-control.yaml)
+enables the TLS `cluster` and `clustertelemetry` Services and the internal
+Admin API. Keep the Admin API private and restrict access to authorized
+clients. The example enables `migrations.enabled`, which bootstraps the
+database on install. On control-plane upgrades, use `helm upgrade --wait`;
+the chart runs `kong migrations up` before updating the release and
+`kong migrations finish` after the updated workload is ready. Set
+`migrations.enabled: false` if you manage migrations separately.
 
 The [data-plane example](./example-values/minimal-self-managed-hybrid-data.yaml)
 sets `env.konnect_mode` to `"off"`, selects `env.cluster_mtls: shared`, and
@@ -137,9 +140,8 @@ When using cert-manager, point `env.cluster_cert` / `env.cluster_cert_key` at
 ### Exposing the AI Gateway ingress listener
 
 The `proxy` section configures the Kubernetes Service that exposes the AI
-Gateway's ingress listener, the same way it does in the `kong` chart's
-`proxy` section. `admin.enabled` defaults to `false`; enable it only if you
-need local Admin API access for debugging.
+Gateway's ingress listener. `admin.enabled` defaults to `false` on a data
+plane; enable it only if you need local Admin API access for debugging.
 
 ## Uninstall
 
