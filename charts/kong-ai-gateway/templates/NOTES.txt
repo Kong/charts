@@ -1,25 +1,38 @@
+{{- if eq .Values.env.role "control_plane" -}}
+Kong AI Gateway has been deployed as a self-managed hybrid control plane.
+
+Check that the control-plane pod becomes ready:
+
+  kubectl get pods --namespace {{ template "kong.namespace" . }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+Install the kong-ai-gateway chart again with the data-plane values. See the
+chart README for shared mTLS and the control plane's TLS Service endpoints.
+{{- else -}}
 Kong AI Gateway has been deployed as a hybrid-mode data plane.
 
-Check that the pod becomes ready and successfully connects to your Konnect AI
+Check that the pod becomes ready and successfully connects to your AI
 Gateway control plane:
 
   kubectl get pods --namespace {{ template "kong.namespace" . }} -l app.kubernetes.io/instance={{ .Release.Name }}
   kubectl logs --namespace {{ template "kong.namespace" . }} -l app.kubernetes.io/instance={{ .Release.Name }}
 
+{{ if and .Values.proxy.enabled (or (eq .Values.proxy.type "LoadBalancer") (eq .Values.proxy.type "NodePort")) }}
 To connect to the AI Gateway ingress listener, please execute the following commands:
-{{ if contains "LoadBalancer" .Values.proxy.type }}
+{{ if eq .Values.proxy.type "LoadBalancer" }}
 HOST=$(kubectl get svc --namespace {{ template "kong.namespace" . }} {{ template "kong.fullname" . }}-proxy -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
 PORT=$(kubectl get svc --namespace {{ template "kong.namespace" . }} {{ template "kong.fullname" . }}-proxy -o jsonpath='{.spec.ports[0].port}')
-{{ else if contains "NodePort" .Values.proxy.type }}HOST=$(kubectl get nodes --namespace {{ template "kong.namespace" . }} -o jsonpath='{.items[0].status.addresses[0].address}')
+{{ else }}
+HOST=$(kubectl get nodes --namespace {{ template "kong.namespace" . }} -o jsonpath='{.items[0].status.addresses[0].address}')
 PORT=$(kubectl get svc --namespace {{ template "kong.namespace" . }} {{ template "kong.fullname" . }}-proxy -o jsonpath='{.spec.ports[0].nodePort}')
 {{ end -}}
 export PROXY_IP=${HOST}:${PORT}
 curl $PROXY_IP
+{{ end }}
 
-This chart requires a Konnect AI Gateway control plane to already exist and a
-client mTLS certificate/key to be provided via `env.cluster_cert` /
-`env.cluster_cert_key` (see `secretVolumes` and the chart README for details).
-Without a valid Konnect connection, the pod will not become Ready.
+The data plane requires an existing Konnect or self-managed hybrid control plane
+and an mTLS certificate/key pair provided via `env.cluster_cert` /
+`env.cluster_cert_key`. See the chart README for configuration examples.
+{{ end }}
 
 {{ $warnings := list -}}
 

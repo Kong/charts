@@ -1,0 +1,38 @@
+env:
+  role: control_plane
+  database: postgres
+  konnect_mode: "off"
+  cluster_mtls: shared
+  cluster_control_plane: null
+  cluster_server_name: null
+  cluster_telemetry_endpoint: null
+  cluster_telemetry_server_name: null
+  pg_host: postgres
+  pg_password:
+    valueFrom:
+      secretKeyRef:
+        name: postgres-auth
+        key: password
+
+secretVolumes:
+  - kong-cluster-cert
+
+migrations:
+  enabled: true
+
+admin:
+  enabled: true
+  type: ClusterIP
+
+cluster:
+  enabled: true
+  tls:
+    enabled: true
+
+clustertelemetry:
+  enabled: true
+  tls:
+    enabled: true
+
+proxy:
+  enabled: false

@@ -1,15 +1,10 @@
 ## Kong AI Gateway
 
 [Kong AI Gateway](https://hub.docker.com/r/kong/kong-ai-gateway) is Kong's
-dedicated AI Gateway data-plane binary. This chart deploys it as a standalone,
-Konnect-only hybrid-mode data plane, without requiring [Kong
-Operator](https://github.com/Kong/kong-operator) or any of its CRDs.
-
-This chart is derived from the [`kong` chart](https://github.com/Kong/charts/tree/main/charts/kong)
-and shares most of its configuration surface (`env`, `proxy`, `admin`,
-`secretVolumes`, `certificates`, etc.) but removes everything that doesn't
-apply to a Konnect AI Gateway data plane: Kong Ingress Controller, Postgres
-and migrations, Kong Manager, and the Developer Portal.
+dedicated AI Gateway runtime. This chart deploys a DB-less data plane for
+Konnect by default. For self-managed hybrid mode, install this same chart
+twice: once as a control plane and once as a data plane. Neither deployment
+requires another chart, Kong Operator, or its CRDs.
 
 ## Table of contents
 
@@ -19,11 +14,14 @@ and migrations, Kong Manager, and the Developer Portal.
 - [Install](#install)
 - [Configuration](#configuration)
   - [Konnect connection](#konnect-connection)
+  - [Self-managed hybrid mode](#self-managed-hybrid-mode)
   - [Certificates](#certificates)
   - [Exposing the AI Gateway ingress listener](#exposing-the-ai-gateway-ingress-listener)
 - [Uninstall](#uninstall)
 
 ## Prerequisites
+
+For Konnect:
 
 - A Konnect AI Gateway control plane already created in
   [Konnect](https://konghq.com/products/kong-konnect). Note its control plane
@@ -31,6 +29,8 @@ and migrations, Kong Manager, and the Developer Portal.
 - A client mTLS certificate/key pair that Konnect is configured to trust for
   that control plane, either as a Kubernetes Secret you create yourself, or
   issued in-cluster via [cert-manager](https://cert-manager.io/).
+
+For self-managed deployments, see [Self-managed hybrid mode](#self-managed-hybrid-mode).
 
 ## Install
 
@@ -40,8 +40,8 @@ helm repo update
 helm install my-ai-gateway kong/kong-ai-gateway -f my-values.yaml
 ```
 
-See [`example-values/`](./example-values) for starting points: one using a
-user-provided certificate Secret, and one using cert-manager.
+See [`example-values/`](./example-values) for Konnect and self-managed
+starting points.
 
 ## Configuration
 
@@ -64,30 +64,84 @@ plane (`role`, `database`, `cluster_mtls`, `vitals`, `konnect_mode`,
 `lua_ssl_trusted_certificate`, `status_listen`, etc.) are already set by this
 chart's defaults and normally should not need to change.
 
+### Self-managed hybrid mode
+
+Use two releases of the `kong-ai-gateway` chart at the same chart version.
+If you override the image version, use the same version for both releases.
+Only the control plane connects to PostgreSQL. The chart runs migrations
+but does not provision PostgreSQL.
+
+The examples assume both releases are in the same namespace. Before
+installing:
+
+1. Provision PostgreSQL with a database and user named `kong`, or update
+   `env.pg_host`, `env.pg_database`, and `env.pg_user` in the control-plane
+   values. Create a Secret named `postgres-auth` with the database password
+   in its `password` key.
+2. Obtain a valid [Kong Gateway Enterprise license](https://developer.konghq.com/gateway/entities/license/)
+   and create a Secret with the license JSON in its `license` key:
+   `kubectl create secret generic kong-enterprise-license --from-file=license=license.json`.
+   A Konnect access token is not an on-premises license.
+3. [Generate a shared mTLS certificate](https://developer.konghq.com/gateway/install/kubernetes/on-prem/#create-clustering-certificates)
+   and key for `kong_clustering`, and
+   create the `kong-cluster-cert` TLS Secret as described in [Certificates](#certificates).
+   Both planes must use the **same certificate and private key**.
+
+Install each release with its corresponding values file from
+[`example-values/`](./example-values):
+
+```shell
+helm install ai-gateway-cp kong/kong-ai-gateway -f example-values/minimal-self-managed-hybrid-control.yaml --wait --wait-for-jobs
+helm install ai-gateway-dp kong/kong-ai-gateway -f example-values/minimal-self-managed-hybrid-data.yaml --wait
+```
+
+The [control-plane example](./example-values/minimal-self-managed-hybrid-control.yaml)
+enables the TLS `cluster` and `clustertelemetry` Services and the internal
+Admin API. Keep the Admin API private and restrict access to authorized
+clients. The example enables `migrations.enabled`, which bootstraps the
+database on install. On control-plane upgrades, use `helm upgrade --wait`;
+the chart runs `kong migrations up` before updating the release and
+`kong migrations finish` after the updated workload is ready. Set
+`migrations.enabled: false` if you manage migrations separately.
+
+The [data-plane example](./example-values/minimal-self-managed-hybrid-data.yaml)
+sets `env.konnect_mode` to `"off"`, selects `env.cluster_mtls: shared`, and
+uses the control plane's two TLS Services: configuration on port `8005`
+and telemetry on port `8006`. It unsets the Konnect SNI defaults with `null`.
+If your control plane is already running or is in a different namespace,
+update `env.cluster_control_plane` and `env.cluster_telemetry_endpoint` to
+its reachable `host:port` addresses. Create the Secrets in the namespace
+of each release that uses them.
+
 ### Certificates
 
 By default, `env.cluster_cert` / `env.cluster_cert_key` point at
 `/etc/secrets/kong-cluster-cert/tls.crt` and `tls.key`. Create a Secret named
-`kong-cluster-cert` containing the client certificate/key Konnect expects, and
-list it in `secretVolumes` so the chart mounts it:
+`kong-cluster-cert` containing the certificate and key:
+
+```shell
+kubectl create secret tls kong-cluster-cert --cert=tls.crt --key=tls.key
+```
+
+List it in `secretVolumes` so the chart mounts it:
 
 ```yaml
 secretVolumes:
 - kong-cluster-cert
 ```
 
-Alternatively, set `certificates.enabled: true` and `certificates.cluster.enabled: true`
-to have [cert-manager](https://cert-manager.io/docs/) issue the certificate
-for you (see [`example-values/minimal-konnect-cert-manager.yaml`](./example-values/minimal-konnect-cert-manager.yaml)).
+For a Konnect data plane, you can instead set `certificates.enabled: true`
+and `certificates.cluster.enabled: true` to have
+[cert-manager](https://cert-manager.io/docs/) issue the client certificate
+(see [`example-values/minimal-konnect-cert-manager.yaml`](./example-values/minimal-konnect-cert-manager.yaml)).
 When using cert-manager, point `env.cluster_cert` / `env.cluster_cert_key` at
 `/etc/cert-manager/cluster/tls.crt` / `tls.key` instead.
 
 ### Exposing the AI Gateway ingress listener
 
 The `proxy` section configures the Kubernetes Service that exposes the AI
-Gateway's ingress listener, the same way it does in the `kong` chart's
-`proxy` section. `admin.enabled` defaults to `false`; enable it only if you
-need local Admin API access for debugging.
+Gateway's ingress listener. `admin.enabled` defaults to `false` on a data
+plane; enable it only if you need local Admin API access for debugging.
 
 ## Uninstall
 
