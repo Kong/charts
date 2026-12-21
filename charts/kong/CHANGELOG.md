@@ -2,13 +2,6 @@
 
 ## Unreleased
 
-### Changes
-
-* Added the `gcp.marketplace.enabled` value. When enabled, or when a GKE/GCP
-  cluster is auto-detected (default), the `goog-partner-solution` label
-  required for Google Cloud Marketplace consumption tracking is added to Kong
-  Pod templates.
-
 ## 3.4.2
 
 ### Changes
