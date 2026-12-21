@@ -981,3 +981,34 @@ envFrom:
   {{- else -}}
   {{- end -}}
 {{- end -}}
+- gcp.marketplace.enabled=true/false forces the behavior on/off
+- gcp.marketplace.enabled unset (null, the default) auto-detects GKE via a
+  Node lookup: any node with providerID prefixed "gce://" or a
+  cloud.google.com/gke-* node label
+Note: `lookup` requires cluster access (list Nodes). Offline rendering
+(helm template, CI golden tests) sees no cluster and renders no label.
+*/}}
+{{- define "kong.gcpMarketplacePodLabel" -}}
+{{- $enabled := .Values.gcp.marketplace.enabled -}}
+{{- $detected := false -}}
+{{- if kindIs "invalid" $enabled -}}
+  {{- range $node := (lookup "v1" "Node" "" "").items -}}
+    {{- $providerID := $node.spec.providerID | default "" -}}
+    {{- $nodeLabels := $node.metadata.labels | default dict -}}
+    {{- if or (hasPrefix "gce://" $providerID)
+              (hasKey $nodeLabels "cloud.google.com/gke-nodepool") -}}
+      {{- $detected = true -}}
+    {{- end -}}
+    {{- range $key, $_ := $nodeLabels -}}
+      {{- if hasPrefix "cloud.google.com/gke-" $key -}}
+        {{- $detected = true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $detected = $enabled -}}
+{{- end -}}
+{{- if $detected }}
+goog-partner-solution: "isol_plb32_0014m00001h34iuqai_tcajja2vraz4lqxqfv2pzndzou5gmmd6"
+{{- end -}}
+{{- end -}}

@@ -700,6 +700,15 @@ podAnnotations:
 # Labels to be added to Kong pods
 podLabels: {}
 
+# Google Cloud Marketplace consumption tracking.
+# When enabled (or auto-detected on a GKE/GCP cluster), the
+# goog-partner-solution label required by Google Cloud Marketplace metering
+# is added to Kong Pod templates. Set to true/false to force behavior;
+# leave unset (null) to auto-detect GKE by listing cluster Nodes.
+gcp:
+  marketplace:
+    enabled: null
+
 # Kong pod count.
 # It has no effect when autoscaling.enabled is set to true
 replicaCount: 1

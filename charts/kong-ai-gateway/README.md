@@ -21,6 +21,7 @@ and migrations, Kong Manager, and the Developer Portal.
   - [Konnect connection](#konnect-connection)
   - [Certificates](#certificates)
   - [Exposing the AI Gateway ingress listener](#exposing-the-ai-gateway-ingress-listener)
+  - [Google Cloud Marketplace tracking label](#google-cloud-marketplace-tracking-label)
 - [Uninstall](#uninstall)
 
 ## Prerequisites
@@ -88,6 +89,18 @@ The `proxy` section configures the Kubernetes Service that exposes the AI
 Gateway's ingress listener, the same way it does in the `kong` chart's
 `proxy` section. `admin.enabled` defaults to `false`; enable it only if you
 need local Admin API access for debugging.
+
+### Google Cloud Marketplace tracking label
+
+Google Cloud Marketplace requires the `goog-partner-solution` consumption
+tracking label on Kong Pod templates when the chart is deployed into a
+customer-owned Google Cloud project. By default
+(`gcp.marketplace.enabled: null`), the chart auto-detects a GKE/GCP cluster by
+listing cluster Nodes (any Node with a `gce://` providerID or a
+`cloud.google.com/gke-*` label) and adds the label when one is found. Set
+`gcp.marketplace.enabled: true` to force the label on (for example when the
+Helm client cannot list Nodes, or the chart is rendered offline), or `false`
+to always omit it.
 
 ## Uninstall
 
