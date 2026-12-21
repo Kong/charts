@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewayvirtualclusters.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -68,7 +68,6 @@ spec:
                             fetchKongIdentityPrincipal:
                               properties:
                                 directory:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                                 failureMode:
@@ -81,7 +80,6 @@ spec:
                                 fetchBy:
                                   properties:
                                     key:
-                                      maxLength: 253
                                       minLength: 1
                                       type: string
                                   required:
@@ -98,18 +96,15 @@ spec:
                             claimsMapping:
                               properties:
                                 scope:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                                 sub:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                               type: object
                             fetchKongIdentityPrincipal:
                               properties:
                                 directory:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                                 failureMode:
@@ -126,14 +121,11 @@ spec:
                             jwks:
                               properties:
                                 cacheExpiration:
-                                  maxLength: 253
                                   type: string
                                 endpoint:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                                 timeout:
-                                  maxLength: 253
                                   type: string
                               required:
                               - endpoint
@@ -152,15 +144,14 @@ spec:
                                   items:
                                     properties:
                                       name:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
                                     - name
                                     type: object
+                                  minItems: 1
                                   type: array
                                 issuer:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                               type: object
@@ -172,7 +163,6 @@ spec:
                             fetchKongIdentityPrincipal:
                               properties:
                                 directory:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                                 failureMode:
@@ -185,7 +175,6 @@ spec:
                                 fetchBy:
                                   properties:
                                     key:
-                                      maxLength: 253
                                       minLength: 1
                                       type: string
                                   required:
@@ -207,17 +196,16 @@ spec:
                               items:
                                 properties:
                                   password:
-                                    maxLength: 253
                                     minLength: 1
                                     type: string
                                   username:
-                                    maxLength: 253
                                     minLength: 1
                                     type: string
                                 required:
                                 - password
                                 - username
                                 type: object
+                              minItems: 1
                               type: array
                           required:
                           - mediation
@@ -234,7 +222,6 @@ spec:
                             fetchKongIdentityPrincipal:
                               properties:
                                 directory:
-                                  maxLength: 253
                                   minLength: 1
                                   type: string
                                 failureMode:
@@ -247,7 +234,6 @@ spec:
                                 fetchBy:
                                   properties:
                                     key:
-                                      maxLength: 253
                                       minLength: 1
                                       type: string
                                   required:
@@ -273,6 +259,24 @@ spec:
                       required:
                       - type
                       type: object
+                      x-kubernetes-validations:
+                      - message: anonymous must be set only when type is anonymous
+                        rule: '!has(self.anonymous) || self.type == ''anonymous'''
+                      - message: clientCertificate must be set only when type is clientCertificate
+                        rule: '!has(self.clientCertificate) || self.type == ''clientCertificate'''
+                      - message: oauthBearer must be set when type is oauthBearer,
+                          and only then
+                        rule: 'self.type == ''oauthBearer'' ? has(self.oauthBearer)
+                          : !has(self.oauthBearer)'
+                      - message: saslPlain must be set when type is saslPlain, and
+                          only then
+                        rule: 'self.type == ''saslPlain'' ? has(self.saslPlain) :
+                          !has(self.saslPlain)'
+                      - message: saslScram must be set when type is saslScram, and
+                          only then
+                        rule: 'self.type == ''saslScram'' ? has(self.saslScram) :
+                          !has(self.saslScram)'
+                    minItems: 1
                     type: array
                   description:
                     maxLength: 512
@@ -293,6 +297,7 @@ spec:
                   name:
                     maxLength: 255
                     minLength: 1
+                    pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                     type: string
                   namespace:
                     properties:
@@ -307,18 +312,17 @@ spec:
                                       items:
                                         properties:
                                           value:
-                                            maxLength: 253
                                             minLength: 1
                                             type: string
                                         required:
                                         - value
                                         type: object
+                                      minItems: 1
                                       type: array
                                   type: object
                                 glob:
                                   properties:
                                     glob:
-                                      maxLength: 253
                                       minLength: 1
                                       pattern: ^[A-Za-z0-9._?*-]+$
                                       type: string
@@ -334,6 +338,12 @@ spec:
                               required:
                               - type
                               type: object
+                              x-kubernetes-validations:
+                              - message: exactList must be set only when type is exactList
+                                rule: '!has(self.exactList) || self.type == ''exactList'''
+                              - message: glob must be set when type is glob, and only
+                                  then
+                                rule: 'self.type == ''glob'' ? has(self.glob) : !has(self.glob)'
                             type: array
                           topics:
                             items:
@@ -350,12 +360,12 @@ spec:
                                       items:
                                         properties:
                                           backend:
-                                            maxLength: 253
                                             minLength: 1
                                             type: string
                                         required:
                                         - backend
                                         type: object
+                                      minItems: 1
                                       type: array
                                   type: object
                                 glob:
@@ -367,7 +377,6 @@ spec:
                                       maxLength: 253
                                       type: string
                                     glob:
-                                      maxLength: 253
                                       minLength: 1
                                       pattern: ^[A-Za-z0-9._?*-]+$
                                       type: string
@@ -383,6 +392,12 @@ spec:
                               required:
                               - type
                               type: object
+                              x-kubernetes-validations:
+                              - message: exactList must be set only when type is exactList
+                                rule: '!has(self.exactList) || self.type == ''exactList'''
+                              - message: glob must be set when type is glob, and only
+                                  then
+                                rule: 'self.type == ''glob'' ? has(self.glob) : !has(self.glob)'
                             type: array
                         type: object
                       mode:
@@ -405,11 +420,9 @@ spec:
                     items:
                       properties:
                         alias:
-                          maxLength: 253
                           minLength: 1
                           type: string
                         condition:
-                          maxLength: 253
                           type: string
                         conflict:
                           enum:
@@ -418,7 +431,6 @@ spec:
                           maxLength: 253
                           type: string
                         topic:
-                          maxLength: 253
                           minLength: 1
                           type: string
                       required:
@@ -536,6 +548,21 @@ spec:
               serverURL:
                 maxLength: 512
                 type: string
+              sync:
+                properties:
+                  hashVersion:
+                    maxLength: 16
+                    type: string
+                  keyID:
+                    pattern: ^[0-9a-f]{16}$
+                    type: string
+                  payloadHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                  representationHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                type: object
             type: object
         type: object
         x-kubernetes-validations:

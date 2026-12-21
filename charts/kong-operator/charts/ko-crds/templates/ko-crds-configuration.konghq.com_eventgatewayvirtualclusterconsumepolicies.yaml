@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewayvirtualclusterconsumepolicies.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -81,10 +81,20 @@ spec:
                               required:
                               - type
                               type: object
+                              x-kubernetes-validations:
+                              - message: aws must be set only when type is aws
+                                rule: '!has(self.aws) || self.type == ''aws'''
+                              - message: static must be set only when type is static
+                                rule: '!has(self.static) || self.type == ''static'''
+                            minItems: 1
                             type: array
                           partOfRecord:
                             items:
+                              enum:
+                              - key
+                              - value
                               type: string
+                            minItems: 1
                             type: array
                         required:
                         - failureMode
@@ -109,6 +119,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -128,12 +139,13 @@ spec:
                                     items:
                                       properties:
                                         match:
-                                          maxLength: 253
                                           minLength: 1
                                           type: string
                                       required:
                                       - match
                                       type: object
+                                    maxItems: 50
+                                    minItems: 1
                                     type: array
                                   expression:
                                     type: string
@@ -146,6 +158,15 @@ spec:
                                 required:
                                 - type
                                 type: object
+                                x-kubernetes-validations:
+                                - message: array must be set when type is array, and
+                                    only then
+                                  rule: 'self.type == ''array'' ? has(self.array)
+                                    : !has(self.array)'
+                                - message: expression must be set when type is expression,
+                                    and only then
+                                  rule: 'self.type == ''expression'' ? has(self.expression)
+                                    : !has(self.expression)'
                             required:
                             - paths
                             type: object
@@ -174,6 +195,12 @@ spec:
                               required:
                               - type
                               type: object
+                              x-kubernetes-validations:
+                              - message: aws must be set only when type is aws
+                                rule: '!has(self.aws) || self.type == ''aws'''
+                              - message: static must be set only when type is static
+                                rule: '!has(self.static) || self.type == ''static'''
+                            minItems: 1
                             type: array
                         required:
                         - decryptFields
@@ -198,6 +225,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -227,12 +255,13 @@ spec:
                                       items:
                                         properties:
                                           match:
-                                            maxLength: 253
                                             minLength: 1
                                             type: string
                                         required:
                                         - match
                                         type: object
+                                      maxItems: 50
+                                      minItems: 1
                                       type: array
                                     expression:
                                       type: string
@@ -245,6 +274,15 @@ spec:
                                   required:
                                   - type
                                   type: object
+                                  x-kubernetes-validations:
+                                  - message: array must be set when type is array,
+                                      and only then
+                                    rule: 'self.type == ''array'' ? has(self.array)
+                                      : !has(self.array)'
+                                  - message: expression must be set when type is expression,
+                                      and only then
+                                    rule: 'self.type == ''expression'' ? has(self.expression)
+                                      : !has(self.expression)'
                                 strategy:
                                   properties:
                                     email:
@@ -287,6 +325,19 @@ spec:
                                           required:
                                           - type
                                           type: object
+                                          x-kubernetes-validations:
+                                          - message: keepAll must be set only when
+                                              type is keepAll
+                                            rule: '!has(self.keepAll) || self.type
+                                              == ''keepAll'''
+                                          - message: keepChars must be set when type
+                                              is keepChars, and only then
+                                            rule: 'self.type == ''keepChars'' ? has(self.keepChars)
+                                              : !has(self.keepChars)'
+                                          - message: replace must be set when type
+                                              is replace, and only then
+                                            rule: 'self.type == ''replace'' ? has(self.replace)
+                                              : !has(self.replace)'
                                         localPart:
                                           properties:
                                             keepChars:
@@ -322,6 +373,15 @@ spec:
                                           required:
                                           - type
                                           type: object
+                                          x-kubernetes-validations:
+                                          - message: keepChars must be set when type
+                                              is keepChars, and only then
+                                            rule: 'self.type == ''keepChars'' ? has(self.keepChars)
+                                              : !has(self.keepChars)'
+                                          - message: replace must be set when type
+                                              is replace, and only then
+                                            rule: 'self.type == ''replace'' ? has(self.replace)
+                                              : !has(self.replace)'
                                       required:
                                       - domain
                                       - localPart
@@ -360,11 +420,25 @@ spec:
                                   required:
                                   - type
                                   type: object
+                                  x-kubernetes-validations:
+                                  - message: email must be set when type is email,
+                                      and only then
+                                    rule: 'self.type == ''email'' ? has(self.email)
+                                      : !has(self.email)'
+                                  - message: keepChars must be set when type is keepChars,
+                                      and only then
+                                    rule: 'self.type == ''keepChars'' ? has(self.keepChars)
+                                      : !has(self.keepChars)'
+                                  - message: replace must be set when type is replace,
+                                      and only then
+                                    rule: 'self.type == ''replace'' ? has(self.replace)
+                                      : !has(self.replace)'
                               required:
                               - paths
                               - strategy
                               type: object
                             maxItems: 256
+                            minItems: 1
                             type: array
                         required:
                         - failureMode
@@ -388,6 +462,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -411,7 +486,6 @@ spec:
                                 remove:
                                   properties:
                                     key:
-                                      maxLength: 253
                                       minLength: 1
                                       type: string
                                   required:
@@ -420,11 +494,9 @@ spec:
                                 set:
                                   properties:
                                     key:
-                                      maxLength: 253
                                       minLength: 1
                                       type: string
                                     value:
-                                      maxLength: 253
                                       minLength: 1
                                       type: string
                                   required:
@@ -434,6 +506,15 @@ spec:
                               required:
                               - op
                               type: object
+                              x-kubernetes-validations:
+                              - message: remove must be set when op is remove, and
+                                  only then
+                                rule: 'self.op == ''remove'' ? has(self.remove) :
+                                  !has(self.remove)'
+                              - message: set must be set when op is set, and only
+                                  then
+                                rule: 'self.op == ''set'' ? has(self.set) : !has(self.set)'
+                            minItems: 1
                             type: array
                         type: object
                       description:
@@ -454,6 +535,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -543,7 +625,6 @@ spec:
                                   avro:
                                     properties:
                                       schema:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
@@ -552,21 +633,46 @@ spec:
                                   json:
                                     properties:
                                       schema:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
+                                    - schema
+                                    type: object
+                                  protobuf:
+                                    properties:
+                                      messageName:
+                                        minLength: 1
+                                        type: string
+                                      schema:
+                                        minLength: 1
+                                        type: string
+                                    required:
+                                    - messageName
                                     - schema
                                     type: object
                                   schemaType:
                                     enum:
                                     - avro
                                     - json
+                                    - protobuf
                                     minLength: 1
                                     type: string
                                 required:
                                 - schemaType
                                 type: object
+                                x-kubernetes-validations:
+                                - message: avro must be set when schemaType is avro,
+                                    and only then
+                                  rule: 'self.schemaType == ''avro'' ? has(self.avro)
+                                    : !has(self.avro)'
+                                - message: json must be set when schemaType is json,
+                                    and only then
+                                  rule: 'self.schemaType == ''json'' ? has(self.json)
+                                    : !has(self.json)'
+                                - message: protobuf must be set when schemaType is
+                                    protobuf, and only then
+                                  rule: 'self.schemaType == ''protobuf'' ? has(self.protobuf)
+                                    : !has(self.protobuf)'
                               keyValidationAction:
                                 enum:
                                 - mark
@@ -588,7 +694,6 @@ spec:
                                   avro:
                                     properties:
                                       schema:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
@@ -597,21 +702,46 @@ spec:
                                   json:
                                     properties:
                                       schema:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
+                                    - schema
+                                    type: object
+                                  protobuf:
+                                    properties:
+                                      messageName:
+                                        minLength: 1
+                                        type: string
+                                      schema:
+                                        minLength: 1
+                                        type: string
+                                    required:
+                                    - messageName
                                     - schema
                                     type: object
                                   schemaType:
                                     enum:
                                     - avro
                                     - json
+                                    - protobuf
                                     minLength: 1
                                     type: string
                                 required:
                                 - schemaType
                                 type: object
+                                x-kubernetes-validations:
+                                - message: avro must be set when schemaType is avro,
+                                    and only then
+                                  rule: 'self.schemaType == ''avro'' ? has(self.avro)
+                                    : !has(self.avro)'
+                                - message: json must be set when schemaType is json,
+                                    and only then
+                                  rule: 'self.schemaType == ''json'' ? has(self.json)
+                                    : !has(self.json)'
+                                - message: protobuf must be set when schemaType is
+                                    protobuf, and only then
+                                  rule: 'self.schemaType == ''protobuf'' ? has(self.protobuf)
+                                    : !has(self.protobuf)'
                               valueValidationAction:
                                 enum:
                                 - mark
@@ -662,6 +792,15 @@ spec:
                         required:
                         - type
                         type: object
+                        x-kubernetes-validations:
+                        - message: confluentSchemaRegistry must be set only when type
+                            is confluentSchemaRegistry
+                          rule: '!has(self.confluentSchemaRegistry) || self.type ==
+                            ''confluentSchemaRegistry'''
+                        - message: inlineSchema must be set only when type is inlineSchema
+                          rule: '!has(self.inlineSchema) || self.type == ''inlineSchema'''
+                        - message: json must be set only when type is json
+                          rule: '!has(self.json) || self.type == ''json'''
                       description:
                         maxLength: 512
                         type: string
@@ -680,6 +819,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -707,6 +847,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     type: object
                   transcode:
@@ -738,7 +879,6 @@ spec:
                                   inline:
                                     properties:
                                       inline:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
@@ -755,7 +895,6 @@ spec:
                                           recordHeader:
                                             properties:
                                               name:
-                                                maxLength: 253
                                                 minLength: 1
                                                 type: string
                                             type: object
@@ -769,6 +908,18 @@ spec:
                                         required:
                                         - type
                                         type: object
+                                        x-kubernetes-validations:
+                                        - message: confluentFormat must be set only
+                                            when type is confluentFormat
+                                          rule: '!has(self.confluentFormat) || self.type
+                                            == ''confluentFormat'''
+                                        - message: none must be set only when type
+                                            is none
+                                          rule: '!has(self.none) || self.type == ''none'''
+                                        - message: recordHeader must be set only when
+                                            type is recordHeader
+                                          rule: '!has(self.recordHeader) || self.type
+                                            == ''recordHeader'''
                                       schemaRegistry:
                                         properties:
                                           kind:
@@ -785,11 +936,9 @@ spec:
                                         - name
                                         type: object
                                       subject:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                       version:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
@@ -807,6 +956,15 @@ spec:
                                 required:
                                 - type
                                 type: object
+                                x-kubernetes-validations:
+                                - message: inline must be set when type is inline,
+                                    and only then
+                                  rule: 'self.type == ''inline'' ? has(self.inline)
+                                    : !has(self.inline)'
+                                - message: reference must be set when type is reference,
+                                    and only then
+                                  rule: 'self.type == ''reference'' ? has(self.reference)
+                                    : !has(self.reference)'
                             required:
                             - failureMode
                             - schemaSource
@@ -833,7 +991,6 @@ spec:
                                   inline:
                                     properties:
                                       inline:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
@@ -850,7 +1007,6 @@ spec:
                                           recordHeader:
                                             properties:
                                               name:
-                                                maxLength: 253
                                                 minLength: 1
                                                 type: string
                                             type: object
@@ -864,6 +1020,18 @@ spec:
                                         required:
                                         - type
                                         type: object
+                                        x-kubernetes-validations:
+                                        - message: confluentFormat must be set only
+                                            when type is confluentFormat
+                                          rule: '!has(self.confluentFormat) || self.type
+                                            == ''confluentFormat'''
+                                        - message: none must be set only when type
+                                            is none
+                                          rule: '!has(self.none) || self.type == ''none'''
+                                        - message: recordHeader must be set only when
+                                            type is recordHeader
+                                          rule: '!has(self.recordHeader) || self.type
+                                            == ''recordHeader'''
                                       schemaRegistry:
                                         properties:
                                           kind:
@@ -880,11 +1048,9 @@ spec:
                                         - name
                                         type: object
                                       subject:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                       version:
-                                        maxLength: 253
                                         minLength: 1
                                         type: string
                                     required:
@@ -902,6 +1068,15 @@ spec:
                                 required:
                                 - type
                                 type: object
+                                x-kubernetes-validations:
+                                - message: inline must be set when type is inline,
+                                    and only then
+                                  rule: 'self.type == ''inline'' ? has(self.inline)
+                                    : !has(self.inline)'
+                                - message: reference must be set when type is reference,
+                                    and only then
+                                  rule: 'self.type == ''reference'' ? has(self.reference)
+                                    : !has(self.reference)'
                             required:
                             - failureMode
                             type: object
@@ -909,11 +1084,45 @@ spec:
                             enum:
                             - avro
                             - json
+                            - protobuf
                             minLength: 1
                             type: string
+                          protobuf:
+                            properties:
+                              failureMode:
+                                enum:
+                                - error
+                                - skip
+                                - passthrough
+                                - mark
+                                maxLength: 253
+                                minLength: 1
+                                type: string
+                              onUnknownField:
+                                enum:
+                                - fail
+                                - drop
+                                maxLength: 253
+                                type: string
+                            required:
+                            - failureMode
+                            type: object
                         required:
                         - outputFormat
                         type: object
+                        x-kubernetes-validations:
+                        - message: avro must be set when outputFormat is avro, and
+                            only then
+                          rule: 'self.outputFormat == ''avro'' ? has(self.avro) :
+                            !has(self.avro)'
+                        - message: json must be set when outputFormat is json, and
+                            only then
+                          rule: 'self.outputFormat == ''json'' ? has(self.json) :
+                            !has(self.json)'
+                        - message: protobuf must be set when outputFormat is protobuf,
+                            and only then
+                          rule: 'self.outputFormat == ''protobuf'' ? has(self.protobuf)
+                            : !has(self.protobuf)'
                       description:
                         maxLength: 512
                         type: string
@@ -932,6 +1141,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -950,6 +1160,29 @@ spec:
                 required:
                 - type
                 type: object
+                x-kubernetes-validations:
+                - message: decrypt must be set when type is decrypt, and only then
+                  rule: 'self.type == ''decrypt'' ? has(self.decrypt) : !has(self.decrypt)'
+                - message: decryptFields must be set when type is decryptFields, and
+                    only then
+                  rule: 'self.type == ''decryptFields'' ? has(self.decryptFields)
+                    : !has(self.decryptFields)'
+                - message: maskFields must be set when type is maskFields, and only
+                    then
+                  rule: 'self.type == ''maskFields'' ? has(self.maskFields) : !has(self.maskFields)'
+                - message: modifyHeaders must be set when type is modifyHeaders, and
+                    only then
+                  rule: 'self.type == ''modifyHeaders'' ? has(self.modifyHeaders)
+                    : !has(self.modifyHeaders)'
+                - message: schemaValidation must be set when type is schemaValidation,
+                    and only then
+                  rule: 'self.type == ''schemaValidation'' ? has(self.schemaValidation)
+                    : !has(self.schemaValidation)'
+                - message: skipRecord must be set only when type is skipRecord
+                  rule: '!has(self.skipRecord) || self.type == ''skipRecord'''
+                - message: transcode must be set when type is transcode, and only
+                    then
+                  rule: 'self.type == ''transcode'' ? has(self.transcode) : !has(self.transcode)'
               eventGatewayVirtualClusterRef:
                 properties:
                   konnectID:
@@ -1074,6 +1307,12 @@ spec:
             has been created in Konnect
           rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || self.spec.eventGatewayVirtualClusterRef
             == oldSelf.spec.eventGatewayVirtualClusterRef'
+        - fieldPath: .spec.apiSpec.type
+          message: 'spec.apiSpec.type is immutable once the policy has been created
+            in Konnect: create a new policy instead'
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(oldSelf.spec.apiSpec)
+            || !has(oldSelf.spec.apiSpec.type) || (has(self.spec.apiSpec) && has(self.spec.apiSpec.type)
+            && self.spec.apiSpec.type == oldSelf.spec.apiSpec.type)'
         - fieldPath: .spec.apiSpec.parentPolicyRef
           message: parentPolicyRef is immutable once the policy has been created in
             Konnect

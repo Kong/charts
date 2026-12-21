@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewaybackendclusters.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -67,7 +67,6 @@ spec:
                                     pattern: ^arn:aws(-[a-z-]+)?:iam:.+
                                     type: string
                                   sessionName:
-                                    maxLength: 253
                                     type: string
                                 required:
                                 - arn
@@ -83,17 +82,24 @@ spec:
                             required:
                             - type
                             type: object
+                            x-kubernetes-validations:
+                            - message: assumeRole must be set when type is assumeRole,
+                                and only then
+                              rule: 'self.type == ''assumeRole'' ? has(self.assumeRole)
+                                : !has(self.assumeRole)'
+                            - message: defaultProviderChain must be set only when
+                                type is defaultProviderChain
+                              rule: '!has(self.defaultProviderChain) || self.type
+                                == ''defaultProviderChain'''
                         required:
                         - saslAwsIam
                         type: object
                       saslPlain:
                         properties:
                           password:
-                            maxLength: 253
                             minLength: 1
                             type: string
                           username:
-                            maxLength: 253
                             minLength: 1
                             type: string
                         required:
@@ -110,11 +116,9 @@ spec:
                             minLength: 1
                             type: string
                           password:
-                            maxLength: 253
                             minLength: 1
                             type: string
                           username:
-                            maxLength: 253
                             minLength: 1
                             type: string
                         required:
@@ -133,9 +137,25 @@ spec:
                     required:
                     - type
                     type: object
+                    x-kubernetes-validations:
+                    - message: anonymous must be set only when type is anonymous
+                      rule: '!has(self.anonymous) || self.type == ''anonymous'''
+                    - message: saslAwsIam must be set when type is saslAwsIam, and
+                        only then
+                      rule: 'self.type == ''saslAwsIam'' ? has(self.saslAwsIam) :
+                        !has(self.saslAwsIam)'
+                    - message: saslPlain must be set when type is saslPlain, and only
+                        then
+                      rule: 'self.type == ''saslPlain'' ? has(self.saslPlain) : !has(self.saslPlain)'
+                    - message: saslScram must be set when type is saslScram, and only
+                        then
+                      rule: 'self.type == ''saslScram'' ? has(self.saslScram) : !has(self.saslScram)'
                   bootstrapServers:
                     items:
+                      minLength: 1
+                      pattern: ^(([a-zA-Z0-9\.\-]+)|\[([a-fA-F0-9:]+)\]):\d+$
                       type: string
+                    minItems: 1
                     type: array
                   description:
                     maxLength: 512
@@ -160,11 +180,11 @@ spec:
                   name:
                     maxLength: 255
                     minLength: 1
+                    pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                     type: string
                   tls:
                     properties:
                       caBundle:
-                        maxLength: 4096
                         minLength: 1
                         type: string
                       clientIdentity:
@@ -195,12 +215,13 @@ spec:
                                 - secretRef
                                 type: string
                               value:
-                                maxLength: 4096
                                 type: string
                             required:
                             - type
                             type: object
                             x-kubernetes-validations:
+                            - message: an inline value must not be empty
+                              rule: '!has(self.value) || self.value.size() >= 1'
                             - message: value required when type=inline; secretRef
                                 required when type=secretRef
                               rule: 'self.type == ''inline'' ? has(self.value) : has(self.secretRef)'
@@ -232,12 +253,13 @@ spec:
                                 - secretRef
                                 type: string
                               value:
-                                maxLength: 4096
                                 type: string
                             required:
                             - type
                             type: object
                             x-kubernetes-validations:
+                            - message: an inline value must not be empty
+                              rule: '!has(self.value) || self.value.size() >= 1'
                             - message: value required when type=inline; secretRef
                                 required when type=secretRef
                               rule: 'self.type == ''inline'' ? has(self.value) : has(self.secretRef)'
@@ -259,6 +281,9 @@ spec:
                         type: string
                       tlsVersions:
                         items:
+                          enum:
+                          - tls12
+                          - tls13
                           type: string
                         type: array
                     required:
@@ -394,6 +419,21 @@ spec:
               serverURL:
                 maxLength: 512
                 type: string
+              sync:
+                properties:
+                  hashVersion:
+                    maxLength: 16
+                    type: string
+                  keyID:
+                    pattern: ^[0-9a-f]{16}$
+                    type: string
+                  payloadHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                  representationHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                type: object
             type: object
         type: object
         x-kubernetes-validations:

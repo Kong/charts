@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewaydataplanecertificates.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -77,22 +77,22 @@ spec:
                         - secretRef
                         type: string
                       value:
-                        maxLength: 4096
                         type: string
                     required:
                     - type
                     type: object
                     x-kubernetes-validations:
+                    - message: an inline value must not be empty
+                      rule: '!has(self.value) || self.value.size() >= 1'
                     - message: value required when type=inline; secretRef required
                         when type=secretRef
                       rule: 'self.type == ''inline'' ? has(self.value) : has(self.secretRef)'
                     - message: only one of value and secretRef can be set
                       rule: '!(has(self.value) && has(self.secretRef))'
                   description:
-                    maxLength: 253
                     type: string
                   name:
-                    maxLength: 253
+                    pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                     type: string
                 required:
                 - certificate

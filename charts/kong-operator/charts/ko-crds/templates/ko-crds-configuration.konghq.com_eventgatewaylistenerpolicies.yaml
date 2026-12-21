@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewaylistenerpolicies.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -58,7 +58,6 @@ spec:
                           portMapping:
                             properties:
                               advertisedHost:
-                                maxLength: 253
                                 minLength: 1
                                 pattern: ^[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])?)*$
                                 type: string
@@ -108,7 +107,6 @@ spec:
                                 - type
                                 type: object
                               sniSuffix:
-                                maxLength: 253
                                 pattern: ^[\.-]([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)*([a-z0-9-]*[a-z0-9])$
                                 type: string
                             type: object
@@ -121,6 +119,13 @@ spec:
                         required:
                         - type
                         type: object
+                        x-kubernetes-validations:
+                        - message: portMapping must be set when type is portMapping,
+                            and only then
+                          rule: 'self.type == ''portMapping'' ? has(self.portMapping)
+                            : !has(self.portMapping)'
+                        - message: sni must be set only when type is sni
+                          rule: '!has(self.sni) || self.type == ''sni'''
                       description:
                         maxLength: 512
                         type: string
@@ -139,6 +144,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -181,12 +187,14 @@ spec:
                                       - secretRef
                                       type: string
                                     value:
-                                      maxLength: 4096
                                       type: string
                                   required:
                                   - type
                                   type: object
                                   x-kubernetes-validations:
+                                  - message: an inline value must not be empty
+                                    rule: '!has(self.value) || self.value.size() >=
+                                      1'
                                   - message: value required when type=inline; secretRef
                                       required when type=secretRef
                                     rule: 'self.type == ''inline'' ? has(self.value)
@@ -220,12 +228,14 @@ spec:
                                       - secretRef
                                       type: string
                                     value:
-                                      maxLength: 4096
                                       type: string
                                   required:
                                   - type
                                   type: object
                                   x-kubernetes-validations:
+                                  - message: an inline value must not be empty
+                                    rule: '!has(self.value) || self.value.size() >=
+                                      1'
                                   - message: value required when type=inline; secretRef
                                       required when type=secretRef
                                     rule: 'self.type == ''inline'' ? has(self.value)
@@ -238,6 +248,7 @@ spec:
                               - key
                               type: object
                             maxItems: 1
+                            minItems: 1
                             type: array
                           clientAuthentication:
                             properties:
@@ -249,7 +260,6 @@ spec:
                                 minLength: 1
                                 type: string
                               principalMapping:
-                                maxLength: 253
                                 type: string
                               tlsTrustBundles:
                                 items:
@@ -267,6 +277,7 @@ spec:
                                   required:
                                   - name
                                   type: object
+                                minItems: 1
                                 type: array
                             required:
                             - mode
@@ -308,6 +319,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -321,6 +333,14 @@ spec:
                 required:
                 - type
                 type: object
+                x-kubernetes-validations:
+                - message: forwardToVirtualCluster must be set when type is forwardToVirtualCluster,
+                    and only then
+                  rule: 'self.type == ''forwardToVirtualCluster'' ? has(self.forwardToVirtualCluster)
+                    : !has(self.forwardToVirtualCluster)'
+                - message: tlsServer must be set when type is tlsServer, and only
+                    then
+                  rule: 'self.type == ''tlsServer'' ? has(self.tlsServer) : !has(self.tlsServer)'
               eventGatewayListenerRef:
                 properties:
                   konnectID:
@@ -444,6 +464,20 @@ spec:
             created in Konnect
           rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || self.spec.eventGatewayListenerRef
             == oldSelf.spec.eventGatewayListenerRef'
+        - fieldPath: .spec.apiSpec.type
+          message: 'spec.apiSpec.type is immutable once the policy has been created
+            in Konnect: create a new policy instead'
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(oldSelf.spec.apiSpec)
+            || !has(oldSelf.spec.apiSpec.type) || (has(self.spec.apiSpec) && has(self.spec.apiSpec.type)
+            && self.spec.apiSpec.type == oldSelf.spec.apiSpec.type)'
+        - fieldPath: .spec.apiSpec.forwardToVirtualCluster.config.type
+          message: 'spec.apiSpec.forwardToVirtualCluster.config.type is immutable
+            once the policy has been created in Konnect: create a new policy instead'
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(oldSelf.spec.apiSpec)
+            || !has(oldSelf.spec.apiSpec.forwardToVirtualCluster) || !has(oldSelf.spec.apiSpec.forwardToVirtualCluster.config)
+            || (has(self.spec.apiSpec) && has(self.spec.apiSpec.forwardToVirtualCluster)
+            && has(self.spec.apiSpec.forwardToVirtualCluster.config) && self.spec.apiSpec.forwardToVirtualCluster.config.type
+            == oldSelf.spec.apiSpec.forwardToVirtualCluster.config.type)'
     served: true
     storage: true
     subresources:

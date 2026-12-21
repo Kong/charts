@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: kongreferencegrants.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -74,8 +74,9 @@ spec:
                       'EventGatewayListenerPolicy', 'EventGatewayListenerPolicyChain',
                       'EventGatewaySchemaRegistry', 'EventGatewayStaticKey', 'EventGatewayTLSTrustBundle',
                       'EventGatewayVirtualCluster', 'EventGatewayVirtualClusterConsumePolicy',
-                      'EventGatewayVirtualClusterPolicy', 'EventGatewayVirtualClusterPolicyChain',
-                      'EventGatewayVirtualClusterProducePolicy']
+                      'EventGatewayVirtualClusterConsumePolicyChain', 'EventGatewayVirtualClusterPolicy',
+                      'EventGatewayVirtualClusterPolicyChain', 'EventGatewayVirtualClusterProducePolicy',
+                      'EventGatewayVirtualClusterProducePolicyChain']
                   - message: Only GatewayConfiguration kind is supported for 'gateway-operator.konghq.com'
                       group
                     rule: self.group != 'gateway-operator.konghq.com' || self.kind
