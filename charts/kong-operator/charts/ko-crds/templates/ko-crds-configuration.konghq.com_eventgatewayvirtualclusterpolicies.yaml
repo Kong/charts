@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewayvirtualclusterpolicies.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -98,12 +98,12 @@ spec:
                                       items:
                                         properties:
                                           match:
-                                            maxLength: 253
                                             minLength: 1
                                             type: string
                                         required:
                                         - match
                                         type: object
+                                      maxItems: 50
                                       type: array
                                     type:
                                       enum:
@@ -114,6 +114,15 @@ spec:
                                   required:
                                   - type
                                   type: object
+                                  x-kubernetes-validations:
+                                  - message: stat must be set when type is stat, and
+                                      only then
+                                    rule: 'self.type == ''stat'' ? has(self.stat)
+                                      : !has(self.stat)'
+                                  - message: dynam must be set when type is dynam,
+                                      and only then
+                                    rule: 'self.type == ''dynam'' ? has(self.dynam)
+                                      : !has(self.dynam)'
                                 resourceType:
                                   enum:
                                   - topic
@@ -129,6 +138,7 @@ spec:
                               - resourceNames
                               - resourceType
                               type: object
+                            minItems: 1
                             type: array
                         required:
                         - rules
@@ -151,6 +161,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -191,6 +202,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -221,6 +233,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -251,6 +264,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -281,6 +295,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -311,6 +326,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -341,6 +357,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -371,6 +388,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -401,6 +419,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -431,6 +450,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -461,6 +481,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -491,6 +512,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -521,6 +543,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -551,6 +574,7 @@ spec:
                                         - rule
                                         type: object
                                       maxItems: 10
+                                      minItems: 1
                                       type: array
                                   required:
                                   - rules
@@ -575,7 +599,61 @@ spec:
                               required:
                               - type
                               type: object
+                              x-kubernetes-validations:
+                              - message: alterClientQuotas must be set when type is
+                                  alterClientQuotas, and only then
+                                rule: 'self.type == ''alterClientQuotas'' ? has(self.alterClientQuotas)
+                                  : !has(self.alterClientQuotas)'
+                              - message: alterConfigs must be set when type is alterConfigs,
+                                  and only then
+                                rule: 'self.type == ''alterConfigs'' ? has(self.alterConfigs)
+                                  : !has(self.alterConfigs)'
+                              - message: alterUserScramCredentials must be set when
+                                  type is alterUserScramCredentials, and only then
+                                rule: 'self.type == ''alterUserScramCredentials''
+                                  ? has(self.alterUserScramCredentials) : !has(self.alterUserScramCredentials)'
+                              - message: consumerGroupHeartbeat must be set when type
+                                  is consumerGroupHeartbeat, and only then
+                                rule: 'self.type == ''consumerGroupHeartbeat'' ? has(self.consumerGroupHeartbeat)
+                                  : !has(self.consumerGroupHeartbeat)'
+                              - message: createPartitions must be set when type is
+                                  createPartitions, and only then
+                                rule: 'self.type == ''createPartitions'' ? has(self.createPartitions)
+                                  : !has(self.createPartitions)'
+                              - message: createTopics must be set when type is createTopics,
+                                  and only then
+                                rule: 'self.type == ''createTopics'' ? has(self.createTopics)
+                                  : !has(self.createTopics)'
+                              - message: fetch must be set when type is fetch, and
+                                  only then
+                                rule: 'self.type == ''fetch'' ? has(self.fetch) :
+                                  !has(self.fetch)'
+                              - message: incrementalAlterConfigs must be set when
+                                  type is incrementalAlterConfigs, and only then
+                                rule: 'self.type == ''incrementalAlterConfigs'' ?
+                                  has(self.incrementalAlterConfigs) : !has(self.incrementalAlterConfigs)'
+                              - message: joinGroup must be set when type is joinGroup,
+                                  and only then
+                                rule: 'self.type == ''joinGroup'' ? has(self.joinGroup)
+                                  : !has(self.joinGroup)'
+                              - message: offsetCommit must be set when type is offsetCommit,
+                                  and only then
+                                rule: 'self.type == ''offsetCommit'' ? has(self.offsetCommit)
+                                  : !has(self.offsetCommit)'
+                              - message: offsetFetch must be set when type is offsetFetch,
+                                  and only then
+                                rule: 'self.type == ''offsetFetch'' ? has(self.offsetFetch)
+                                  : !has(self.offsetFetch)'
+                              - message: produce must be set when type is produce,
+                                  and only then
+                                rule: 'self.type == ''produce'' ? has(self.produce)
+                                  : !has(self.produce)'
+                              - message: txnOffsetCommit must be set when type is
+                                  txnOffsetCommit, and only then
+                                rule: 'self.type == ''txnOffsetCommit'' ? has(self.txnOffsetCommit)
+                                  : !has(self.txnOffsetCommit)'
                             maxItems: 100
+                            minItems: 1
                             type: array
                         required:
                         - requests
@@ -598,6 +676,7 @@ spec:
                         type: object
                       name:
                         maxLength: 255
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -611,6 +690,13 @@ spec:
                 required:
                 - type
                 type: object
+                x-kubernetes-validations:
+                - message: acls must be set when type is acls, and only then
+                  rule: 'self.type == ''acls'' ? has(self.acls) : !has(self.acls)'
+                - message: requestRuleValidator must be set when type is requestRuleValidator,
+                    and only then
+                  rule: 'self.type == ''requestRuleValidator'' ? has(self.requestRuleValidator)
+                    : !has(self.requestRuleValidator)'
               eventGatewayVirtualClusterRef:
                 properties:
                   konnectID:
@@ -735,6 +821,12 @@ spec:
             has been created in Konnect
           rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || self.spec.eventGatewayVirtualClusterRef
             == oldSelf.spec.eventGatewayVirtualClusterRef'
+        - fieldPath: .spec.apiSpec.type
+          message: 'spec.apiSpec.type is immutable once the policy has been created
+            in Konnect: create a new policy instead'
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(oldSelf.spec.apiSpec)
+            || !has(oldSelf.spec.apiSpec.type) || (has(self.spec.apiSpec) && has(self.spec.apiSpec.type)
+            && self.spec.apiSpec.type == oldSelf.spec.apiSpec.type)'
     served: true
     storage: true
     subresources:

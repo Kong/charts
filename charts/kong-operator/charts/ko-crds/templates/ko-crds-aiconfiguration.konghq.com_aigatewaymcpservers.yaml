@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: aigatewaymcpservers.aiconfiguration.konghq.com
 spec:
   group: aiconfiguration.konghq.com
@@ -434,6 +434,34 @@ spec:
                             items:
                               type: string
                             type: array
+                          balancer:
+                            properties:
+                              algorithm:
+                                enum:
+                                - consistent-hashing
+                                - least-connections
+                                - lowest-latency
+                                - round-robin
+                                minLength: 1
+                                type: string
+                              consistent-hashing:
+                                properties:
+                                  hashOnHeader:
+                                    maxLength: 253
+                                    minLength: 1
+                                    type: string
+                                required:
+                                - hashOnHeader
+                                type: object
+                              least-connections:
+                                type: object
+                              lowest-latency:
+                                type: object
+                              round-robin:
+                                type: object
+                            required:
+                            - algorithm
+                            type: object
                           caCertificates:
                             items:
                               properties:
@@ -513,6 +541,13 @@ spec:
                             maximum: 2147483646
                             minimum: 0
                             type: integer
+                          path:
+                            maxLength: 253
+                            pattern: ^/
+                            type: string
+                          protocol:
+                            maxLength: 253
+                            type: string
                           route:
                             properties:
                               headers:
@@ -614,8 +649,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               secretAccessKey:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           azure:
                                             properties:
@@ -623,8 +694,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               clientSecret:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                               tenantID:
                                                 maxLength: 253
                                                 type: string
@@ -632,8 +739,44 @@ spec:
                                           gcp:
                                             properties:
                                               serviceAccountJSON:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           type:
                                             enum:
@@ -853,6 +996,27 @@ spec:
                                 minimum: 0
                                 type: integer
                             type: object
+                          targets:
+                            items:
+                              properties:
+                                address:
+                                  maxLength: 253
+                                  minLength: 1
+                                  type: string
+                                failover:
+                                  enum:
+                                  - Enabled
+                                  - Disabled
+                                  type: string
+                                weight:
+                                  maximum: 65535
+                                  minimum: 0
+                                  type: integer
+                              required:
+                              - address
+                              type: object
+                            minItems: 1
+                            type: array
                           upstream:
                             properties:
                               auth:
@@ -896,8 +1060,19 @@ spec:
                             type: string
                         required:
                         - route
-                        - url
                         type: object
+                        x-kubernetes-validations:
+                        - message: exactly one of url and targets must be set
+                          rule: has(self.url) != has(self.targets)
+                        - message: balancer, protocol, and path are only valid with
+                            targets
+                          rule: (!has(self.balancer) && !has(self.protocol) && !has(self.path))
+                            || has(self.targets)
+                        - message: failover targets are not supported with the consistent-hashing
+                            algorithm
+                          rule: '!has(self.balancer) || self.balancer.algorithm !=
+                            ''consistent-hashing'' || !self.targets.exists(t, has(t.failover)
+                            && t.failover == ''Enabled'')'
                       datastores:
                         items:
                           properties:
@@ -1022,8 +1197,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           secretAccessKey:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       azure:
                                         properties:
@@ -1031,8 +1242,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           clientSecret:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                           tenantID:
                                             maxLength: 253
                                             type: string
@@ -1040,8 +1287,44 @@ spec:
                                       gcp:
                                         properties:
                                           serviceAccountJSON:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       type:
                                         enum:
@@ -1461,6 +1744,34 @@ spec:
                     properties:
                       config:
                         properties:
+                          balancer:
+                            properties:
+                              algorithm:
+                                enum:
+                                - consistent-hashing
+                                - least-connections
+                                - lowest-latency
+                                - round-robin
+                                minLength: 1
+                                type: string
+                              consistent-hashing:
+                                properties:
+                                  hashOnHeader:
+                                    maxLength: 253
+                                    minLength: 1
+                                    type: string
+                                required:
+                                - hashOnHeader
+                                type: object
+                              least-connections:
+                                type: object
+                              lowest-latency:
+                                type: object
+                              round-robin:
+                                type: object
+                            required:
+                            - algorithm
+                            type: object
                           caCertificates:
                             items:
                               properties:
@@ -1511,6 +1822,13 @@ spec:
                             type: object
                           maxRequestBodySize:
                             type: integer
+                          path:
+                            maxLength: 253
+                            pattern: ^/
+                            type: string
+                          protocol:
+                            maxLength: 253
+                            type: string
                           route:
                             properties:
                               headers:
@@ -1564,6 +1882,26 @@ spec:
                                   type: string
                                 type: array
                             type: object
+                          targets:
+                            items:
+                              properties:
+                                address:
+                                  maxLength: 253
+                                  minLength: 1
+                                  type: string
+                                failover:
+                                  enum:
+                                  - Enabled
+                                  - Disabled
+                                  type: string
+                                weight:
+                                  maximum: 65535
+                                  minimum: 0
+                                  type: integer
+                              required:
+                              - address
+                              type: object
+                            type: array
                           upstream:
                             properties:
                               auth:
@@ -1605,8 +1943,6 @@ spec:
                             maxLength: 253
                             minLength: 1
                             type: string
-                        required:
-                        - url
                         type: object
                       datastores:
                         items:
@@ -1704,8 +2040,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           secretAccessKey:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       azure:
                                         properties:
@@ -1713,8 +2085,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           clientSecret:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                           tenantID:
                                             maxLength: 253
                                             type: string
@@ -1722,8 +2130,44 @@ spec:
                                       gcp:
                                         properties:
                                           serviceAccountJSON:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       type:
                                         enum:
@@ -2625,8 +3069,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               secretAccessKey:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           azure:
                                             properties:
@@ -2634,8 +3114,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               clientSecret:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                               tenantID:
                                                 maxLength: 253
                                                 type: string
@@ -2643,8 +3159,44 @@ spec:
                                           gcp:
                                             properties:
                                               serviceAccountJSON:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           type:
                                             enum:
@@ -2980,8 +3532,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           secretAccessKey:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       azure:
                                         properties:
@@ -2989,8 +3577,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           clientSecret:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                           tenantID:
                                             maxLength: 253
                                             type: string
@@ -2998,8 +3622,44 @@ spec:
                                       gcp:
                                         properties:
                                           serviceAccountJSON:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       type:
                                         enum:
@@ -3595,6 +4255,34 @@ spec:
                         type: object
                       config:
                         properties:
+                          balancer:
+                            properties:
+                              algorithm:
+                                enum:
+                                - consistent-hashing
+                                - least-connections
+                                - lowest-latency
+                                - round-robin
+                                minLength: 1
+                                type: string
+                              consistent-hashing:
+                                properties:
+                                  hashOnHeader:
+                                    maxLength: 253
+                                    minLength: 1
+                                    type: string
+                                required:
+                                - hashOnHeader
+                                type: object
+                              least-connections:
+                                type: object
+                              lowest-latency:
+                                type: object
+                              round-robin:
+                                type: object
+                            required:
+                            - algorithm
+                            type: object
                           caCertificates:
                             items:
                               properties:
@@ -3647,6 +4335,13 @@ spec:
                             maximum: 2147483646
                             minimum: 0
                             type: integer
+                          path:
+                            maxLength: 253
+                            pattern: ^/
+                            type: string
+                          protocol:
+                            maxLength: 253
+                            type: string
                           proxy:
                             properties:
                               auth:
@@ -3824,8 +4519,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               secretAccessKey:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           azure:
                                             properties:
@@ -3833,8 +4564,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               clientSecret:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                               tenantID:
                                                 maxLength: 253
                                                 type: string
@@ -3842,8 +4609,44 @@ spec:
                                           gcp:
                                             properties:
                                               serviceAccountJSON:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           type:
                                             enum:
@@ -4063,6 +4866,27 @@ spec:
                                 minimum: 0
                                 type: integer
                             type: object
+                          targets:
+                            items:
+                              properties:
+                                address:
+                                  maxLength: 253
+                                  minLength: 1
+                                  type: string
+                                failover:
+                                  enum:
+                                  - Enabled
+                                  - Disabled
+                                  type: string
+                                weight:
+                                  maximum: 65535
+                                  minimum: 0
+                                  type: integer
+                              required:
+                              - address
+                              type: object
+                            minItems: 1
+                            type: array
                           upstream:
                             properties:
                               auth:
@@ -4106,8 +4930,19 @@ spec:
                             type: string
                         required:
                         - route
-                        - url
                         type: object
+                        x-kubernetes-validations:
+                        - message: exactly one of url and targets must be set
+                          rule: has(self.url) != has(self.targets)
+                        - message: balancer, protocol, and path are only valid with
+                            targets
+                          rule: (!has(self.balancer) && !has(self.protocol) && !has(self.path))
+                            || has(self.targets)
+                        - message: failover targets are not supported with the consistent-hashing
+                            algorithm
+                          rule: '!has(self.balancer) || self.balancer.algorithm !=
+                            ''consistent-hashing'' || !self.targets.exists(t, has(t.failover)
+                            && t.failover == ''Enabled'')'
                       datastores:
                         items:
                           properties:
@@ -4232,8 +5067,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           secretAccessKey:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       azure:
                                         properties:
@@ -4241,8 +5112,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           clientSecret:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                           tenantID:
                                             maxLength: 253
                                             type: string
@@ -4250,8 +5157,44 @@ spec:
                                       gcp:
                                         properties:
                                           serviceAccountJSON:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       type:
                                         enum:
@@ -4582,6 +5525,34 @@ spec:
                     properties:
                       config:
                         properties:
+                          balancer:
+                            properties:
+                              algorithm:
+                                enum:
+                                - consistent-hashing
+                                - least-connections
+                                - lowest-latency
+                                - round-robin
+                                minLength: 1
+                                type: string
+                              consistent-hashing:
+                                properties:
+                                  hashOnHeader:
+                                    maxLength: 253
+                                    minLength: 1
+                                    type: string
+                                required:
+                                - hashOnHeader
+                                type: object
+                              least-connections:
+                                type: object
+                              lowest-latency:
+                                type: object
+                              round-robin:
+                                type: object
+                            required:
+                            - algorithm
+                            type: object
                           caCertificates:
                             items:
                               properties:
@@ -4634,6 +5605,13 @@ spec:
                             maximum: 2147483646
                             minimum: 0
                             type: integer
+                          path:
+                            maxLength: 253
+                            pattern: ^/
+                            type: string
+                          protocol:
+                            maxLength: 253
+                            type: string
                           route:
                             properties:
                               headers:
@@ -4740,8 +5718,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               secretAccessKey:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           azure:
                                             properties:
@@ -4749,8 +5763,44 @@ spec:
                                                 maxLength: 253
                                                 type: string
                                               clientSecret:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                               tenantID:
                                                 maxLength: 253
                                                 type: string
@@ -4758,8 +5808,44 @@ spec:
                                           gcp:
                                             properties:
                                               serviceAccountJSON:
-                                                maxLength: 253
-                                                type: string
+                                                properties:
+                                                  secretRef:
+                                                    properties:
+                                                      key:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      name:
+                                                        maxLength: 253
+                                                        minLength: 1
+                                                        type: string
+                                                      namespace:
+                                                        maxLength: 253
+                                                        type: string
+                                                    required:
+                                                    - key
+                                                    - name
+                                                    type: object
+                                                  type:
+                                                    default: inline
+                                                    enum:
+                                                    - inline
+                                                    - secretRef
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    type: string
+                                                required:
+                                                - type
+                                                type: object
+                                                x-kubernetes-validations:
+                                                - message: value required when type=inline;
+                                                    secretRef required when type=secretRef
+                                                  rule: 'self.type == ''inline'' ?
+                                                    has(self.value) : has(self.secretRef)'
+                                                - message: only one of value and secretRef
+                                                    can be set
+                                                  rule: '!(has(self.value) && has(self.secretRef))'
                                             type: object
                                           type:
                                             enum:
@@ -5036,6 +6122,27 @@ spec:
                                 maxLength: 253
                                 type: string
                             type: object
+                          targets:
+                            items:
+                              properties:
+                                address:
+                                  maxLength: 253
+                                  minLength: 1
+                                  type: string
+                                failover:
+                                  enum:
+                                  - Enabled
+                                  - Disabled
+                                  type: string
+                                weight:
+                                  maximum: 65535
+                                  minimum: 0
+                                  type: integer
+                              required:
+                              - address
+                              type: object
+                            minItems: 1
+                            type: array
                           toolsCacheTtlSeconds:
                             minimum: 0
                             type: integer
@@ -5083,8 +6190,19 @@ spec:
                         required:
                         - route
                         - toolsCacheTtlSeconds
-                        - url
                         type: object
+                        x-kubernetes-validations:
+                        - message: exactly one of url and targets must be set
+                          rule: has(self.url) != has(self.targets)
+                        - message: balancer, protocol, and path are only valid with
+                            targets
+                          rule: (!has(self.balancer) && !has(self.protocol) && !has(self.path))
+                            || has(self.targets)
+                        - message: failover targets are not supported with the consistent-hashing
+                            algorithm
+                          rule: '!has(self.balancer) || self.balancer.algorithm !=
+                            ''consistent-hashing'' || !self.targets.exists(t, has(t.failover)
+                            && t.failover == ''Enabled'')'
                       datastores:
                         items:
                           properties:
@@ -5181,8 +6299,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           secretAccessKey:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       azure:
                                         properties:
@@ -5190,8 +6344,44 @@ spec:
                                             maxLength: 253
                                             type: string
                                           clientSecret:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                           tenantID:
                                             maxLength: 253
                                             type: string
@@ -5199,8 +6389,44 @@ spec:
                                       gcp:
                                         properties:
                                           serviceAccountJSON:
-                                            maxLength: 253
-                                            type: string
+                                            properties:
+                                              secretRef:
+                                                properties:
+                                                  key:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  name:
+                                                    maxLength: 253
+                                                    minLength: 1
+                                                    type: string
+                                                  namespace:
+                                                    maxLength: 253
+                                                    type: string
+                                                required:
+                                                - key
+                                                - name
+                                                type: object
+                                              type:
+                                                default: inline
+                                                enum:
+                                                - inline
+                                                - secretRef
+                                                type: string
+                                              value:
+                                                maxLength: 4096
+                                                type: string
+                                            required:
+                                            - type
+                                            type: object
+                                            x-kubernetes-validations:
+                                            - message: value required when type=inline;
+                                                secretRef required when type=secretRef
+                                              rule: 'self.type == ''inline'' ? has(self.value)
+                                                : has(self.secretRef)'
+                                            - message: only one of value and secretRef
+                                                can be set
+                                              rule: '!(has(self.value) && has(self.secretRef))'
                                         type: object
                                       type:
                                         enum:
@@ -5617,6 +6843,21 @@ spec:
               serverURL:
                 maxLength: 512
                 type: string
+              sync:
+                properties:
+                  hashVersion:
+                    maxLength: 16
+                    type: string
+                  keyID:
+                    pattern: ^[0-9a-f]{16}$
+                    type: string
+                  payloadHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                  representationHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                type: object
             type: object
         type: object
         x-kubernetes-validations:

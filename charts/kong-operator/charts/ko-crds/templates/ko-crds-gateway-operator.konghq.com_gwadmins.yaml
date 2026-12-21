@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: gwadmins.gateway-operator.konghq.com
 spec:
   group: gateway-operator.konghq.com
@@ -4445,6 +4445,46 @@ spec:
                     x-kubernetes-validations:
                     - message: Every port must be named
                       rule: '!has(self.ports) || self.ports.all(p, has(p.name))'
+                type: object
+              resources:
+                properties:
+                  podDisruptionBudget:
+                    properties:
+                      spec:
+                        properties:
+                          maxUnavailable:
+                            anyOf:
+                            - type: integer
+                            - type: string
+                            x-kubernetes-int-or-string: true
+                            x-kubernetes-validations:
+                            - message: maxUnavailable must be a non-negative number
+                                or a percentage from 0% to 100%.
+                              rule: 'type(self) == int ? self >= 0 : self.matches(''^(100|[0-9][0-9]?)%$'')'
+                          minAvailable:
+                            anyOf:
+                            - type: integer
+                            - type: string
+                            x-kubernetes-int-or-string: true
+                            x-kubernetes-validations:
+                            - message: minAvailable must be a non-negative number
+                                or a percentage from 0% to 100%.
+                              rule: 'type(self) == int ? self >= 0 : self.matches(''^(100|[0-9][0-9]?)%$'')'
+                          unhealthyPodEvictionPolicy:
+                            default: AlwaysAllow
+                            enum:
+                            - IfHealthyBudget
+                            - AlwaysAllow
+                            type: string
+                        type: object
+                        x-kubernetes-validations:
+                        - message: One of minAvailable and maxUnavailable must be
+                            set, and not both.
+                          rule: (has(self.minAvailable) && !has(self.maxUnavailable))
+                            || (!has(self.minAvailable) && has(self.maxUnavailable))
+                    required:
+                    - spec
+                    type: object
                 type: object
               tls:
                 properties:

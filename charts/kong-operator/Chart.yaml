@@ -8,11 +8,11 @@ maintainers:
 name: kong-operator
 sources:
   - https://github.com/Kong/kong-operator/charts/kong-operator/
-version: 1.5.0
-appVersion: "2.4.0"
+version: 1.6.0-rapid.1.0
+appVersion: "2.5.0-rapid.1.0"
 annotations:
   artifacthub.io/category: networking
-  artifacthub.io/prerelease: "false"
+  artifacthub.io/prerelease: "true"
   artifacthub.io/operator: "true"
   artifacthub.io/operatorCapabilities: Seamless Upgrades
   artifacthub.io/links: |

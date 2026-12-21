@@ -88,6 +88,7 @@ rules:
       - aigatewaymodelproviders
       - aigatewaymodels
       - aigatewaypolicies
+      - aigatewaysettings
       - aigatewaysnis
       - aigatewayvaults
     verbs:
@@ -114,6 +115,8 @@ rules:
       - aigatewaymodelproviders/finalizers
       - aigatewaymodels/finalizers
       - aigatewaypolicies/finalizers
+      - aigatewaysettings/finalizers
+      - aigatewaysettings/status
       - aigatewaysnis/finalizers
       - aigatewayvaults/finalizers
     verbs:
@@ -499,6 +502,7 @@ rules:
     resources:
       - backendtlspolicies
       - gatewayclasses
+      - listenersets
       - referencegrants
     verbs:
       - get
@@ -508,6 +512,7 @@ rules:
       - gateway.networking.k8s.io
     resources:
       - backendtlspolicies/status
+      - listenersets/status
     verbs:
       - patch
       - update

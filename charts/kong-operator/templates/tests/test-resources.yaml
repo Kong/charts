@@ -90,7 +90,8 @@ spec:
         app: echo
     spec:
       containers:
-        - image: kong/go-echo:latest
+        # renovate: datasource=docker versioning=docker
+        - image: kong/go-echo:0.6.1
           name: echo
           ports:
             - containerPort: 1025

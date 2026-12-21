@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewayschemaregistries.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -85,12 +85,14 @@ spec:
                                         - secretRef
                                         type: string
                                       value:
-                                        maxLength: 4096
                                         type: string
                                     required:
                                     - type
                                     type: object
                                     x-kubernetes-validations:
+                                    - message: an inline value must not be empty
+                                      rule: '!has(self.value) || self.value.size()
+                                        >= 1'
                                     - message: value required when type=inline; secretRef
                                         required when type=secretRef
                                       rule: 'self.type == ''inline'' ? has(self.value)
@@ -99,7 +101,6 @@ spec:
                                         be set
                                       rule: '!(has(self.value) && has(self.secretRef))'
                                   username:
-                                    maxLength: 253
                                     minLength: 1
                                     type: string
                                 required:
@@ -114,8 +115,11 @@ spec:
                             required:
                             - type
                             type: object
+                            x-kubernetes-validations:
+                            - message: basic must be set when type is basic, and only
+                                then
+                              rule: 'self.type == ''basic'' ? has(self.basic) : !has(self.basic)'
                           endpoint:
-                            maxLength: 253
                             minLength: 1
                             type: string
                           schemaType:
@@ -147,6 +151,7 @@ spec:
                       name:
                         maxLength: 255
                         minLength: 1
+                        pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                         type: string
                     required:
                     - config
@@ -160,6 +165,10 @@ spec:
                 required:
                 - type
                 type: object
+                x-kubernetes-validations:
+                - message: confluent must be set when type is confluent, and only
+                    then
+                  rule: 'self.type == ''confluent'' ? has(self.confluent) : !has(self.confluent)'
               gatewayRef:
                 properties:
                   konnectID:
@@ -284,6 +293,21 @@ spec:
               serverURL:
                 maxLength: 512
                 type: string
+              sync:
+                properties:
+                  hashVersion:
+                    maxLength: 16
+                    type: string
+                  keyID:
+                    pattern: ^[0-9a-f]{16}$
+                    type: string
+                  payloadHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                  representationHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                type: object
             type: object
         type: object
         x-kubernetes-validations:

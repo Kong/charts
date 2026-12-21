@@ -8,7 +8,7 @@ metadata:
     helm.sh/resource-policy: keep
 {{ end }}
     kubernetes-configuration.konghq.com/channels: kong-operator
-    kubernetes-configuration.konghq.com/version: v2.4.0
+    kubernetes-configuration.konghq.com/version: v2.5.0-rapid.1.0
   name: eventgatewaylisteners.configuration.konghq.com
 spec:
   group: configuration.konghq.com
@@ -53,8 +53,14 @@ spec:
                 properties:
                   addresses:
                     items:
+                      minLength: 1
                       type: string
+                    minItems: 1
                     type: array
+                    x-kubernetes-validations:
+                    - message: '0.0.0.0 or :: must be the only address'
+                      rule: '!self.exists(a, a == ''0.0.0.0'' || a == ''::'') || size(self)
+                        == 1'
                   description:
                     maxLength: 512
                     type: string
@@ -69,14 +75,21 @@ spec:
                   name:
                     maxLength: 255
                     minLength: 1
+                    pattern: ^[\p{L}\p{N}][\p{L}\p{N} _\-\.:/+']*[\p{L}\p{N}]$
                     type: string
                   ports:
                     items:
                       anyOf:
                       - type: integer
                       - type: string
+                      pattern: ^(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3})(-(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}))?$
                       x-kubernetes-int-or-string: true
+                    maxItems: 64
+                    minItems: 1
                     type: array
+                    x-kubernetes-validations:
+                    - message: an integer port must be between 1 and 65535
+                      rule: self.all(p, type(p) != int || (p >= 1 && p <= 65535))
                 required:
                 - addresses
                 - name
@@ -206,6 +219,21 @@ spec:
               serverURL:
                 maxLength: 512
                 type: string
+              sync:
+                properties:
+                  hashVersion:
+                    maxLength: 16
+                    type: string
+                  keyID:
+                    pattern: ^[0-9a-f]{16}$
+                    type: string
+                  payloadHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                  representationHash:
+                    pattern: ^(sha256|hmac-sha256):[0-9a-f]{64}$
+                    type: string
+                type: object
             type: object
         type: object
         x-kubernetes-validations:
@@ -243,6 +271,40 @@ spec:
           rule: '!has(self.spec.gatewayRef) || self.spec.gatewayRef.type == ''namespacedRef''
             || (oldSelf.hasValue() && has(oldSelf.value().spec.gatewayRef) && oldSelf.value().spec.gatewayRef
             == self.spec.gatewayRef)'
+        - fieldPath: .spec.gatewayRef
+          message: spec.gatewayRef is immutable once the listener has been created
+            in Konnect
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(self.spec.gatewayRef)
+            || !has(oldSelf.spec.gatewayRef) || self.spec.gatewayRef == oldSelf.spec.gatewayRef'
+        - fieldPath: .spec.parentRef
+          message: spec.parentRef is immutable once the listener has been created
+            in Konnect
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(self.spec.parentRef)
+            || !has(oldSelf.spec.parentRef) || self.spec.parentRef == oldSelf.spec.parentRef'
+        - fieldPath: .spec.parentRef
+          message: spec.gatewayRef can only be replaced by a spec.parentRef referencing
+            the same gateway, with the same name and namespace as spec.gatewayRef,
+            once the listener has been created in Konnect
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(self.spec.parentRef)
+            || has(oldSelf.spec.parentRef) || (has(oldSelf.spec.gatewayRef) && has(oldSelf.spec.gatewayRef.namespacedRef)
+            && self.spec.parentRef.name == oldSelf.spec.gatewayRef.namespacedRef.name
+            && (has(self.spec.parentRef.__namespace__) ? (has(oldSelf.spec.gatewayRef.namespacedRef.__namespace__)
+            && self.spec.parentRef.__namespace__ == oldSelf.spec.gatewayRef.namespacedRef.__namespace__)
+            : (!has(oldSelf.spec.gatewayRef.namespacedRef.__namespace__) || size(oldSelf.spec.gatewayRef.namespacedRef.__namespace__)
+            == 0)))'
+        - fieldPath: .spec.apiSpec.ports
+          message: 'spec.apiSpec.ports is immutable once the listener has been created
+            in Konnect: create a new listener instead'
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(oldSelf.spec.apiSpec)
+            || (has(self.spec.apiSpec) && has(self.spec.apiSpec.ports) == has(oldSelf.spec.apiSpec.ports)
+            && (!has(self.spec.apiSpec.ports) || self.spec.apiSpec.ports == oldSelf.spec.apiSpec.ports))'
+        - fieldPath: .spec.apiSpec.addresses
+          message: 'spec.apiSpec.addresses is immutable once the listener has been
+            created in Konnect: create a new listener instead'
+          rule: '!has(oldSelf.status) || !has(oldSelf.status.id) || !has(oldSelf.spec.apiSpec)
+            || (has(self.spec.apiSpec) && has(self.spec.apiSpec.addresses) == has(oldSelf.spec.apiSpec.addresses)
+            && (!has(self.spec.apiSpec.addresses) || self.spec.apiSpec.addresses ==
+            oldSelf.spec.apiSpec.addresses))'
     served: true
     storage: true
     subresources:
