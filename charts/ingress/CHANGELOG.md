@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Bumped dependencies on `kong/kong` chart to `==3.4.1`. Review the [kong chart
+  changelog](https://github.com/Kong/charts/blob/main/charts/kong/CHANGELOG.md#341)
+  for details.
+
 ## 0.24.0
 
 - Bumped dependencies on `kong/kong` chart to `==3.2.0`. Review the [kong chart
