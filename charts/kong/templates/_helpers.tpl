@@ -1965,13 +1965,13 @@ Note: `lookup` requires cluster access (list Nodes). Offline rendering
 (helm template, CI golden tests) sees no cluster and renders no label.
 */}}
 {{- define "kong.gcpMarketplacePodLabel" -}}
-{{- $enabled := .Values.gcp.marketplace.enabled -}}
+{{- $enabled := dig "marketplace" "enabled" nil (.Values.gcp | default dict) -}}
 {{- $detected := false -}}
 {{- if kindIs "invalid" $enabled -}}
   {{- $nodes := lookup "v1" "Node" "" "" | default dict -}}
   {{- range $node := dig "items" (list) $nodes -}}
-    {{- $providerID := $node.spec.providerID | default "" -}}
-    {{- $nodeLabels := $node.metadata.labels | default dict -}}
+    {{- $providerID := dig "spec" "providerID" "" $node -}}
+    {{- $nodeLabels := dig "metadata" "labels" (dict) $node -}}
     {{- if or (hasPrefix "gce://" $providerID)
               (hasKey $nodeLabels "cloud.google.com/gke-nodepool") -}}
       {{- $detected = true -}}
