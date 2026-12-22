@@ -8,7 +8,7 @@ maintainers:
 name: ingress
 sources:
   - https://github.com/Kong/charts/tree/main/charts/ingress
-version: 0.24.0
+version: 0.25.0
 appVersion: "3.9"
 dependencies:
   - name: kong
