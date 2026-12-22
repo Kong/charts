@@ -1968,7 +1968,8 @@ Note: `lookup` requires cluster access (list Nodes). Offline rendering
 {{- $enabled := .Values.gcp.marketplace.enabled -}}
 {{- $detected := false -}}
 {{- if kindIs "invalid" $enabled -}}
-  {{- range $node := (lookup "v1" "Node" "" "").items -}}
+  {{- $nodes := lookup "v1" "Node" "" "" | default dict -}}
+  {{- range $node := dig "items" (list) $nodes -}}
     {{- $providerID := $node.spec.providerID | default "" -}}
     {{- $nodeLabels := $node.metadata.labels | default dict -}}
     {{- if or (hasPrefix "gce://" $providerID)

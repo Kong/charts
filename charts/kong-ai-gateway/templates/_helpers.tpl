@@ -985,7 +985,6 @@ envFrom:
 {{/*
 Add the Google Cloud Marketplace consumption tracking label to Pod templates
 when the release is installed into a GKE/GCP cluster.
-
 Behavior:
 - gcp.marketplace.enabled=true/false forces the behavior on/off
 - gcp.marketplace.enabled unset (null, the default) auto-detects GKE via a
@@ -998,7 +997,8 @@ Note: `lookup` requires cluster access (list Nodes). Offline rendering
 {{- $enabled := .Values.gcp.marketplace.enabled -}}
 {{- $detected := false -}}
 {{- if kindIs "invalid" $enabled -}}
-  {{- range $node := (lookup "v1" "Node" "" "").items -}}
+  {{- $nodes := lookup "v1" "Node" "" "" | default dict -}}
+  {{- range $node := dig "items" (list) $nodes -}}
     {{- $providerID := $node.spec.providerID | default "" -}}
     {{- $nodeLabels := $node.metadata.labels | default dict -}}
     {{- if or (hasPrefix "gce://" $providerID)
