@@ -1534,6 +1534,33 @@ entries:
   ingress:
   - apiVersion: v2
     appVersion: "3.9"
+    created: "2026-12-22T09:09:09.627904807Z"
+    dependencies:
+    - alias: controller
+      condition: controller.enabled
+      name: kong
+      repository: https://charts.konghq.com
+      version: =3.4.1
+    - alias: gateway
+      condition: gateway.enabled
+      name: kong
+      repository: https://charts.konghq.com
+      version: =3.4.1
+    description: Deploy Kong Ingress Controller and Kong Gateway
+    digest: ef440121f7adf7667c378aa3707b59d3700e09fb2d1ca564f20d608940ac39b2
+    home: https://konghq.com/
+    icon: https://s3.amazonaws.com/downloads.kong/universe/assets/icon-kong-inc-large.png
+    maintainers:
+    - email: team-k8s@konghq.com
+      name: team-k8s-bot
+    name: ingress
+    sources:
+    - https://github.com/Kong/charts/tree/main/charts/ingress
+    urls:
+    - https://github.com/Kong/charts/releases/download/ingress-0.25.0/ingress-0.25.0.tgz
+    version: 0.25.0
+  - apiVersion: v2
+    appVersion: "3.9"
     created: "2026-04-03T09:35:20.971368425Z"
     dependencies:
     - alias: controller
@@ -6669,4 +6696,4 @@ entries:
     urls:
     - https://github.com/Kong/charts/releases/download/kong-operator-0.0.1/kong-operator-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-21T09:08:18.85007315Z"
+generated: "2026-12-22T09:09:09.628334932Z"
