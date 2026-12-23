@@ -5362,6 +5362,23 @@ entries:
     version: 0.36.5
   kong-ai-gateway:
   - apiVersion: v2
+    appVersion: 2.4.1
+    created: "2026-12-23T13:38:54.691726739Z"
+    description: Kong AI Gateway data plane, connecting to a Konnect AI Gateway control
+      plane
+    digest: 5273f03a9b4dad0e14569a1949bc22d94ac1fed030856bfacc12bacfb60e2155
+    home: https://konghq.com/
+    icon: https://s3.amazonaws.com/downloads.kong/universe/assets/icon-kong-inc-large.png
+    maintainers:
+    - email: team-k8s@konghq.com
+      name: team-k8s-bot
+    name: kong-ai-gateway
+    sources:
+    - https://github.com/Kong/charts/tree/main/charts/kong-ai-gateway
+    urls:
+    - https://github.com/Kong/charts/releases/download/kong-ai-gateway-0.5.0/kong-ai-gateway-0.5.0.tgz
+    version: 0.5.0
+  - apiVersion: v2
     appVersion: 2.3.1
     created: "2026-12-23T02:20:55.222945041Z"
     description: Kong AI Gateway data plane, connecting to a Konnect AI Gateway control
@@ -6810,4 +6827,4 @@ entries:
     urls:
     - https://github.com/Kong/charts/releases/download/kong-operator-0.0.1/kong-operator-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-23T06:52:24.969793822Z"
+generated: "2026-12-23T13:38:54.692334976Z"
