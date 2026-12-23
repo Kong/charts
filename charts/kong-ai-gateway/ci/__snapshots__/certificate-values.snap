@@ -8,10 +8,10 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: kong-ai-gateway
-    helm.sh/chart: kong-ai-gateway-0.4.2
+    helm.sh/chart: kong-ai-gateway-0.5.0
     app.kubernetes.io/instance: "chartsnap"
     app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "2.3"
+    app.kubernetes.io/version: "2.4"
 ---
 # Source: kong-ai-gateway/templates/service-kong-proxy.yaml
 apiVersion: v1
@@ -21,10 +21,10 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: kong-ai-gateway
-    helm.sh/chart: kong-ai-gateway-0.4.2
+    helm.sh/chart: kong-ai-gateway-0.5.0
     app.kubernetes.io/instance: "chartsnap"
     app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "2.3"
+    app.kubernetes.io/version: "2.4"
     enable-metrics: "true"
 spec:
   type: LoadBalancer
@@ -50,10 +50,10 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: kong-ai-gateway
-    helm.sh/chart: kong-ai-gateway-0.4.2
+    helm.sh/chart: kong-ai-gateway-0.5.0
     app.kubernetes.io/instance: "chartsnap"
     app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "2.3"
+    app.kubernetes.io/version: "2.4"
     app.kubernetes.io/component: app
 spec:
   replicas: 1
@@ -71,19 +71,19 @@ spec:
         traffic.sidecar.istio.io/includeInboundPorts: ""
       labels:
         app.kubernetes.io/name: kong-ai-gateway
-        helm.sh/chart: kong-ai-gateway-0.4.2
+        helm.sh/chart: kong-ai-gateway-0.5.0
         app.kubernetes.io/instance: "chartsnap"
         app.kubernetes.io/managed-by: "Helm"
-        app.kubernetes.io/version: "2.3"
+        app.kubernetes.io/version: "2.4"
         app.kubernetes.io/component: app
         app: chartsnap-kong-ai-gateway
-        version: "2.3"
+        version: "2.4"
     spec:
       serviceAccountName: chartsnap-kong-ai-gateway
       automountServiceAccountToken: false
       initContainers:
       - name: clear-stale-pid
-        image: kong/kong-ai-gateway:2.3.1
+        image: kong/kong-ai-gateway:2.4.1
         imagePullPolicy: IfNotPresent
         securityContext:
           allowPrivilegeEscalation: false
@@ -187,7 +187,7 @@ spec:
           mountPath: /etc/cert-manager/admin/
       containers:
       - name: "proxy"
-        image: kong/kong-ai-gateway:2.3.1
+        image: kong/kong-ai-gateway:2.4.1
         imagePullPolicy: IfNotPresent
         securityContext:
           allowPrivilegeEscalation: false
@@ -370,10 +370,10 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: kong-ai-gateway
-    helm.sh/chart: kong-ai-gateway-0.4.2
+    helm.sh/chart: kong-ai-gateway-0.5.0
     app.kubernetes.io/instance: "chartsnap"
     app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "2.3"
+    app.kubernetes.io/version: "2.4"
 spec:
   secretName: chartsnap-kong-ai-gateway-admin-cert
   commonName: kong.example
@@ -390,10 +390,10 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: kong-ai-gateway
-    helm.sh/chart: kong-ai-gateway-0.4.2
+    helm.sh/chart: kong-ai-gateway-0.5.0
     app.kubernetes.io/instance: "chartsnap"
     app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "2.3"
+    app.kubernetes.io/version: "2.4"
 spec:
   secretName: chartsnap-kong-ai-gateway-proxy-cert
   commonName: app.example
@@ -410,10 +410,10 @@ metadata:
   namespace: default
   labels:
     app.kubernetes.io/name: kong-ai-gateway
-    helm.sh/chart: kong-ai-gateway-0.4.2
+    helm.sh/chart: kong-ai-gateway-0.5.0
     app.kubernetes.io/instance: "chartsnap"
     app.kubernetes.io/managed-by: "Helm"
-    app.kubernetes.io/version: "2.3"
+    app.kubernetes.io/version: "2.4"
 spec:
   secretName: chartsnap-kong-ai-gateway-cluster-cert
   commonName: kong_clustering
