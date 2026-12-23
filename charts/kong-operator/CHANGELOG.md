@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+### Changed
+
+- Bump default image to `2.4.1`.
+
 ## 1.5.0
 
 ### Added
