@@ -2399,6 +2399,27 @@ entries:
   kong:
   - apiVersion: v2
     appVersion: "3.9"
+    created: "2026-12-23T02:20:54.954093044Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: 11.9.13
+    description: The Cloud-Native Ingress and API-management
+    digest: 7e12a1f77b514c94f842bdc0d3439034189fe6ea60a8ba135fab305fd4d6ff65
+    home: https://konghq.com/
+    icon: https://s3.amazonaws.com/downloads.kong/universe/assets/icon-kong-inc-large.png
+    maintainers:
+    - email: team-k8s@konghq.com
+      name: team-k8s-bot
+    name: kong
+    sources:
+    - https://github.com/Kong/charts/tree/main/charts/kong
+    urls:
+    - https://github.com/Kong/charts/releases/download/kong-3.4.2/kong-3.4.2.tgz
+    version: 3.4.2
+  - apiVersion: v2
+    appVersion: "3.9"
     created: "2026-07-02T12:37:38.120645363Z"
     dependencies:
     - condition: postgresql.enabled
@@ -5342,6 +5363,23 @@ entries:
   kong-ai-gateway:
   - apiVersion: v2
     appVersion: 2.3.1
+    created: "2026-12-23T02:20:55.222945041Z"
+    description: Kong AI Gateway data plane, connecting to a Konnect AI Gateway control
+      plane
+    digest: c87c2fb0dfd571a22a7b9d0ece8fc09901b2590f723ac845266a1cc60d687acc
+    home: https://konghq.com/
+    icon: https://s3.amazonaws.com/downloads.kong/universe/assets/icon-kong-inc-large.png
+    maintainers:
+    - email: team-k8s@konghq.com
+      name: team-k8s-bot
+    name: kong-ai-gateway
+    sources:
+    - https://github.com/Kong/charts/tree/main/charts/kong-ai-gateway
+    urls:
+    - https://github.com/Kong/charts/releases/download/kong-ai-gateway-0.4.2/kong-ai-gateway-0.4.2.tgz
+    version: 0.4.2
+  - apiVersion: v2
+    appVersion: 2.3.1
     created: "2026-11-17T09:17:04.9470732Z"
     description: Kong AI Gateway data plane, connecting to a Konnect AI Gateway control
       plane
@@ -6696,4 +6734,4 @@ entries:
     urls:
     - https://github.com/Kong/charts/releases/download/kong-operator-0.0.1/kong-operator-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-22T09:09:09.628334932Z"
+generated: "2026-12-23T02:20:55.223585275Z"
