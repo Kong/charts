@@ -1,12 +1,15 @@
 # Changelog
 
-## 0.4.1
+## Unreleased
+
+## 0.4.2
 
 ### Changes
 
-- Update the default AI Gateway DataPlane image to `kong/kong-ai-gateway:2.3.1`.
-
-## Unreleased
+- Added the `gcp.marketplace.enabled` value. When enabled, or when a GKE/GCP
+  cluster is auto-detected (default), the `goog-partner-solution` label
+  required for Google Cloud Marketplace consumption tracking is added to Kong
+  Pod templates.
 
 ### Fixes
 
@@ -15,6 +18,12 @@
   `app.kubernetes.io/version`, so after an upgrade that changed either label it
   did not cover the pods from the previous release until they were replaced.
   [#1593](https://github.com/Kong/charts/pull/1593)
+
+## 0.4.1
+
+### Changes
+
+- Update the default AI Gateway DataPlane image to `kong/kong-ai-gateway:2.3.1`.
 
 ## 0.4.0
 

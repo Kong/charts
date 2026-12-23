@@ -66,6 +66,7 @@ spec:
         {{- if .Values.podLabels }}
         {{ include "kong.renderTpl" (dict "value" .Values.podLabels "context" $) | nindent 8 }}
         {{- end }}
+        {{- include "kong.gcpMarketplacePodLabel" . | nindent 8 }}
     spec:
       {{- if .Values.deployment.hostname }}
       hostname: {{ .Values.deployment.hostname }}

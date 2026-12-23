@@ -954,6 +954,7 @@ On the Gateway release side, set either `admin.tls.client.secretName` to the nam
 | deploymentAnnotations              | Annotations to add to deployment                                                      |  see `values.yaml`  |
 | podAnnotations                     | Annotations to add to each pod                                                        |  see `values.yaml`  |
 | podLabels                          | Labels to add to each pod                                                             | `{}`                |
+| gcp.marketplace.enabled            | Force-enable (`true`) or disable (`false`) the GCP Marketplace consumption tracking label; unset (`null`) auto-detects GKE | `null`              |
 | resources                          | Pod resource requests & limits                                                        | `{}`                |
 | initContainerResources             | Init container resource requests & limits                                                        | `{}`                |
 | tolerations                        | List of node taints to tolerate                                                       | `[]`                |
@@ -1070,6 +1071,23 @@ For example, you can add the `acme.com/some-key: some-value` label to each Kuber
 extraLabels:
   acme.com/some-key: some-value
 ```
+
+#### The `gcp.marketplace` section
+
+Google Cloud Marketplace requires the `goog-partner-solution` consumption
+tracking label on Kong Pod templates when the chart is deployed into a
+customer-owned Google Cloud project. By default
+(`gcp.marketplace.enabled: null`), the chart auto-detects a GKE/GCP cluster by
+listing cluster Nodes (any Node with a `gce://` providerID or a
+`cloud.google.com/gke-*` label) and adds the label when one is found.
+
+Notes:
+
+- The detection requires the Helm client to be able to list Nodes in the
+  cluster. If that is not permitted, or the chart is rendered offline
+  (`helm template` without cluster access), no label is rendered. Set
+  `gcp.marketplace.enabled: true` to force the label in such environments.
+- Set `gcp.marketplace.enabled: false` to always omit the label.
 
 ## Kong Enterprise Parameters
 

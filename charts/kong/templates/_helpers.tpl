@@ -1952,3 +1952,40 @@ end of the matchExpressions list for secrets webhooks.
 {{ toYaml . }}
 {{- end -}}
 {{- end -}}
+{{/*
+Add the Google Cloud Marketplace consumption tracking label to Pod templates
+when the release is installed into a GKE/GCP cluster.
+
+Behavior:
+- gcp.marketplace.enabled=true/false forces the behavior on/off
+- gcp.marketplace.enabled unset (null, the default) auto-detects GKE via a
+  Node lookup: any node with providerID prefixed "gce://" or a
+  cloud.google.com/gke-* node label
+Note: `lookup` requires cluster access (list Nodes). Offline rendering
+(helm template, CI golden tests) sees no cluster and renders no label.
+*/}}
+{{- define "kong.gcpMarketplacePodLabel" -}}
+{{- $enabled := dig "marketplace" "enabled" nil (.Values.gcp | default dict) -}}
+{{- $detected := false -}}
+{{- if kindIs "invalid" $enabled -}}
+  {{- $nodes := lookup "v1" "Node" "" "" | default dict -}}
+  {{- range $node := dig "items" (list) $nodes -}}
+    {{- $providerID := dig "spec" "providerID" "" $node -}}
+    {{- $nodeLabels := dig "metadata" "labels" (dict) $node -}}
+    {{- if or (hasPrefix "gce://" $providerID)
+              (hasKey $nodeLabels "cloud.google.com/gke-nodepool") -}}
+      {{- $detected = true -}}
+    {{- end -}}
+    {{- range $key, $_ := $nodeLabels -}}
+      {{- if hasPrefix "cloud.google.com/gke-" $key -}}
+        {{- $detected = true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $detected = $enabled -}}
+{{- end -}}
+{{- if $detected }}
+goog-partner-solution: "isol_plb32_0014m00001h34iuqai_tcajja2vraz4lqxqfv2pzndzou5gmmd6"
+{{- end -}}
+{{- end -}}

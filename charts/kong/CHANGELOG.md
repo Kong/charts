@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 3.4.2
+
 ### Changes
 
 * Added `certificates.issuerRef` (also available per-certificate) to reference
@@ -10,6 +12,11 @@
   `ClusterIssuer` kinds, which made it impossible to use external issuers such
   as aws-privateca-issuer or google-cas-issuer.
   [#1549](https://github.com/Kong/charts/pull/1549)
+
+* Added the `gcp.marketplace.enabled` value. When enabled, or when a GKE/GCP
+  cluster is auto-detected (default), the `goog-partner-solution` label
+  required for Google Cloud Marketplace consumption tracking is added to Kong
+  Pod templates.
 
 ### Fixes
 

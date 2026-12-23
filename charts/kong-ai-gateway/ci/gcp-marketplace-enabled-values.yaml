@@ -1,0 +1,14 @@
+# install chart with the GCP Marketplace consumption tracking label forced on
+gcp:
+  marketplace:
+    enabled: true
+
+# NOTE: The purpose of those values below is to:
+# - to speed up the test
+# - to prevent anonymous reports from being sent
+readinessProbe:
+  initialDelaySeconds: 1
+  periodSeconds: 1
+
+env:
+  anonymous_reports: "off"
