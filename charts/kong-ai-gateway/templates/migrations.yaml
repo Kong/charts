@@ -1,0 +1,75 @@
+{{- if and .Values.deployment.kong.enabled .Values.migrations.enabled }}
+{{- if not (and (eq .Values.env.role "control_plane") (eq .Values.env.database "postgres")) }}
+{{- fail "migrations.enabled requires env.role=control_plane and env.database=postgres" }}
+{{- end }}
+{{- $jobs := dict "init" "bootstrap" }}
+{{- if .Release.IsUpgrade }}
+  {{- $jobs = dict "pre-upgrade" "up" "post-upgrade" "finish" }}
+{{- end }}
+{{- range $phase, $command := $jobs }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kong.fullname" $ }}-{{ $phase }}-migrations
+  namespace: {{ include "kong.namespace" $ }}
+  labels:
+    {{- include "kong.metaLabels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $phase }}-migrations
+  {{- if ne $phase "init" }}
+  annotations:
+    helm.sh/hook: {{ $phase | quote }}
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+  {{- end }}
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "kong.metaLabels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $phase }}-migrations
+    spec:
+      automountServiceAccountToken: false
+      {{- if $.Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{- range $.Values.image.pullSecrets }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      securityContext:
+        {{- include "kong.podsecuritycontext" $ | nindent 8 }}
+      {{- with $.Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: OnFailure
+      containers:
+        - name: migrations
+          image: {{ include "kong.getRepoTag" $.Values.image }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          {{- if $.Values.containerSecurityContext.enabled }}
+          securityContext:
+            {{- toYaml (omit $.Values.containerSecurityContext "enabled") | nindent 12 }}
+          {{- end }}
+          args: [kong, migrations, {{ $command }}]
+          env:
+            {{- include "kong.env" $ | nindent 12 }}
+          {{- include "kong.envFrom" $.Values.envFrom | nindent 10 }}
+          volumeMounts:
+            {{- include "kong.volumeMounts" $ | nindent 12 }}
+            {{- include "kong.userDefinedVolumeMounts" $.Values.deployment | nindent 12 }}
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+      volumes:
+        {{- include "kong.volumes" $ | nindent 8 }}
+        {{- include "kong.userDefinedVolumes" $ | nindent 8 }}
+{{- end }}
+{{- end }}

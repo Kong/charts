@@ -1,0 +1,19 @@
+# Use with the kong-ai-gateway chart and an existing self-managed hybrid
+# control plane. The example endpoints assume both releases are in the same
+# namespace and the control plane uses the companion example values.
+env:
+  konnect_mode: "off"
+  cluster_mtls: shared
+  cluster_control_plane: ai-gateway-cp-cluster:8005
+  cluster_telemetry_endpoint: ai-gateway-cp-clustertelemetry:8006
+  # Drop the Konnect SNI defaults; shared mTLS uses the shared certificate.
+  cluster_server_name: null
+  cluster_telemetry_server_name: null
+  license_data:
+    valueFrom:
+      secretKeyRef:
+        name: kong-enterprise-license
+        key: license
+
+secretVolumes:
+  - kong-cluster-cert

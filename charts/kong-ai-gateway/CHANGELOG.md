@@ -11,6 +11,12 @@
   required for Google Cloud Marketplace consumption tracking is added to Kong
   Pod templates.
 
+### Changes
+
+- Support self-managed hybrid mode using two releases of this chart. The
+  control plane uses external PostgreSQL with optional migration Jobs, and
+  the data plane connects using shared mTLS. Konnect remains the default.
+
 ### Fixes
 
 - The PodDisruptionBudget now selects pods with the same labels as the
