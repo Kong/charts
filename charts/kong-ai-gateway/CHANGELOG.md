@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+### Changes
+
+- Update the default AI Gateway DataPlane image to `kong/kong-ai-gateway:2.4.2`.
+
 ## 0.5.0
 
 ### Changes
